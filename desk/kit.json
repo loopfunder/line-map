@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "districts",
+  "index": "districts/index.json",
+  "checker": "district.mjs",
+  "stage": "district",
+  "registry": "build-districts-index.mjs",
+  "seedIds": [
+    "d001",
+    "d002",
+    "d003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "districts",
+    "LICENSE",
+    "LICENSE-DISTRICTS",
+    "NOTICE"
+  ]
+}
