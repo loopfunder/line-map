@@ -1,0 +1,14 @@
+{
+  "name": "line-map",
+  "private": true,
+  "type": "module",
+  "description": "A shared rail map of an imaginary city, built one square district at a time. Each district is one JSON file added by one pull request.",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node tools/desk-check/local.mjs",
+    "registry": "node tools/registry/build-districts-index.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

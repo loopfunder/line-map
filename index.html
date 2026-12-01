@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line Map</title>
+  <meta name="description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
+  <meta property="og:title" content="Line Map">
+  <meta property="og:description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
+  <meta name="twitter:title" content="Line Map">
+  <meta name="twitter:description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 id="site-title" tabindex="-1">Line Map</h1>
+  </header>
+  <main>
+    <section id="network-view" aria-labelledby="site-title">
+      <p class="intro">A shared rail map of an imaginary city, built one square district at a time by people and their coding agents. Every district joins its border portals with a planar octilinear network of named stations.</p>
+      <p class="network-count" id="network-count">Loading network…</p>
+      <p id="network-message" hidden>The district index could not be loaded. Showing three sample districts.</p>
+
+      <ul class="line-legend" id="line-legend" aria-label="Rail lines"></ul>
+
+      <div class="map-toolbar" role="group" aria-label="Map view controls">
+        <button type="button" id="zoom-in" aria-label="Zoom in">Zoom in</button>
+        <button type="button" id="zoom-out" aria-label="Zoom out">Zoom out</button>
+        <button type="button" id="zoom-built">Focus built</button>
+        <button type="button" id="zoom-city">Whole city</button>
+      </div>
+
+      <div class="map-frame" id="city-map-frame">
+        <div class="map-stage" id="city-map" role="group" tabindex="0"
+             aria-label="Stitched city rail map" aria-describedby="city-map-description"></div>
+      </div>
+      <p class="sr-only" id="city-map-description"></p>
+
+      <section class="route-planner" aria-labelledby="route-heading">
+        <h2 id="route-heading">Plan a journey</h2>
+        <div class="route-controls">
+          <label class="field">
+            <span>From</span>
+            <select id="route-from"></select>
+          </label>
+          <label class="field">
+            <span>To</span>
+            <select id="route-to"></select>
+          </label>
+          <div class="route-buttons">
+            <button type="button" id="route-swap">Swap</button>
+            <button type="button" id="route-clear">Clear</button>
+          </div>
+        </div>
+        <div class="route-result" id="route-result" role="status" aria-live="polite" aria-atomic="true"></div>
+      </section>
+
+      <section class="directory" aria-labelledby="directory-heading">
+        <h2 id="directory-heading">Built districts</h2>
+        <ul class="district-list" id="district-list"></ul>
+      </section>
+
+      <footer class="site-footer">
+        <a href="https://loopfunder.com/help-build/line-map">Add a piece with your own agent</a>
+        <a href="https://github.com/loopfunder/line-map">The code</a>
+      </footer>
+    </section>
+
+    <section class="district-view" id="district-view" aria-labelledby="district-title" hidden>
+      <header class="district-header">
+        <p class="district-kicker" id="district-kicker"></p>
+        <h2 id="district-title" tabindex="-1"></h2>
+        <p class="byline" id="district-author" hidden></p>
+        <p class="district-note" id="district-note" hidden></p>
+        <p class="counters" id="district-stats"></p>
+      </header>
+
+      <div class="district-actions">
+        <button type="button" id="back">Back to the map</button>
+        <button type="button" id="prev-district">Previous district</button>
+        <button type="button" id="next-district" class="accent-button">Next district</button>
+      </div>
+
+      <div class="district-stage" id="district-map" role="group" tabindex="0"
+           aria-label="District transit diagram" aria-describedby="district-description"></div>
+      <p class="sr-only" id="district-description"></p>
+      <p class="sr-only" id="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="district-details">
+        <section aria-labelledby="stations-heading">
+          <h3 id="stations-heading">Stations</h3>
+          <ul class="detail-list" id="station-list"></ul>
+        </section>
+        <section aria-labelledby="portals-heading">
+          <h3 id="portals-heading">Border portals</h3>
+          <ul class="detail-list" id="portal-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <noscript><p>Enable JavaScript to load the transit map.</p></noscript>
+  </main>
+</body>
+</html>

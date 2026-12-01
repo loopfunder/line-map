@@ -1,0 +1,112 @@
+# desk-check: the untrusted check for pull requests from strangers.
+#
+# Threat model: the pull request author controls the file name, the file
+# contents, the file mode and the title. So:
+#   - trigger is pull_request (never pull_request_target): read-only token, no secrets;
+#   - all code that runs is checked out from the BASE commit into base/;
+#   - the pull request's merge commit is fetched into a bare repository and
+#     read with git plumbing as data; it is never checked out or executed;
+#   - attacker-controlled values reach scripts only through env:, never ${{ }}
+#     inside run:;
+#   - the last step fails unless the district check wrote an accepted verdict, so
+#     a green desk-check means accepted;
+#   - an added district is compared for copied geometry and duplicate station
+#     names only with districts already merged (--existing base/districts) and
+#     checked against item limits read only from the BASE checkout
+#     (--specs base/desk/items), never from the pull request.
+#
+# Removals: the one other change accepted is the desk deleting exactly one
+# slot file. The gate accepts it only when the pull request author's user id
+# equals desk_bot_id in the BASE commit's desk/project.json (the desk's GitHub
+# App), the head repository is this repository, and the head branch is named
+# desk/remove-<item>. Those four facts come from the event payload through
+# env: only; the gate checks the shape of each before comparing and treats
+# all of them as untrusted. A removal reads no file content and runs no checker;
+# the district step then writes the accepted verdict for it, and the last step
+# is unchanged.
+name: desk-check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  desk-check:
+    name: desk-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Refuse pull requests that do not target the default branch
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$BASE_REF" != "$DEFAULT_BRANCH" ]; then
+            echo "REJECTED: pull requests must target the default branch"
+            exit 1
+          fi
+
+      - name: Check out the base commit (trusted code only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the pull request merge commit as data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          # The job's read-only token, for this one fetch, so the check also
+          # works while the repository is private. It is passed with -c and
+          # is never written to the scratch repository's config.
+          FETCH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$FETCH_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$auth"
+          echo "::stop-commands::$(openssl rand -hex 16)"
+          case "$PR_NUMBER" in (''|*[!0-9]*) echo "REJECTED: bad pull request number"; exit 1;; esac
+          mkdir -p "$RUNNER_TEMP/scratch"
+          git init -q --bare "$RUNNER_TEMP/pr.git"
+          if ! git -C "$RUNNER_TEMP/pr.git" -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags --depth=2 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"; then
+            echo "REJECTED: GitHub has no merge commit for this pull request (merge conflict?)"
+            exit 1
+          fi
+          git -C "$RUNNER_TEMP/pr.git" symbolic-ref HEAD refs/heads/main
+          git -C "$RUNNER_TEMP/pr.git" diff --name-status -z --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/scratch/name-status.z"
+
+      - name: Gate (one new file in a slot, or one removal by the desk) and extract it as data
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_BASE_REPO: ${{ github.repository }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          echo "::stop-commands::$(openssl rand -hex 16)"
+          node base/tools/desk-check/gate.mjs \
+            --repo "$RUNNER_TEMP/pr.git" \
+            --name-status "$RUNNER_TEMP/scratch/name-status.z" \
+            --project base/desk/project.json \
+            --out "$RUNNER_TEMP/scratch"
+
+      - name: Check the district (parse, portals, octilinear geometry, planarity, connectivity, item spec, not a copy; a removal has none)
+        run: |
+          echo "::stop-commands::$(openssl rand -hex 16)"
+          node base/tools/desk-check/district.mjs --gate "$RUNNER_TEMP/scratch/gate.json" --existing base/districts --specs base/desk/items --out "$RUNNER_TEMP/scratch"
+
+      - name: Verdict
+        if: always()
+        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage district

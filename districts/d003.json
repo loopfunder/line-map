@@ -1,0 +1,35 @@
+{
+  "id": "d003",
+  "title": "East Exchange",
+  "author_note": "Midtown East: a local Park Line links the Civic corner curve to the Canal locks.",
+  "stations": [
+    { "id": "s1", "name": "Abbey Gate", "x": 3, "y": 6 },
+    { "id": "s2", "name": "Bell Spire", "x": 6, "y": 3 },
+    { "id": "s3", "name": "Loom Row", "x": 6, "y": 12 },
+    { "id": "s4", "name": "Timber Court", "x": 12, "y": 12 },
+    { "id": "s5", "name": "East Gate", "x": 18, "y": 12 },
+    { "id": "s6", "name": "Sluice Bridge", "x": 6, "y": 18 },
+    { "id": "s7", "name": "Weir Park", "x": 12, "y": 18 },
+    { "id": "s8", "name": "Lock House", "x": 18, "y": 18 },
+    { "id": "s9", "name": "Cloister Walk", "x": 6, "y": 8 },
+    { "id": "s10", "name": "Botanic Arch", "x": 14, "y": 8 }
+  ],
+  "segments": [
+    { "from": "p4", "to": "s1", "line": "purple" },
+    { "from": "s1", "to": "s2", "line": "purple" },
+    { "from": "s2", "to": "p1", "line": "purple" },
+    { "from": "p5", "to": "s3", "line": "red" },
+    { "from": "s3", "to": "s4", "line": "red" },
+    { "from": "s4", "to": "s5", "line": "red" },
+    { "from": "s5", "to": "p2", "line": "red" },
+    { "from": "p6", "to": "s6", "line": "teal" },
+    { "from": "s6", "to": "s7", "line": "teal" },
+    { "from": "s7", "to": "s8", "line": "teal" },
+    { "from": "s8", "to": "p3", "line": "teal" },
+    { "from": "s2", "to": "s9", "line": "green" },
+    { "from": "s9", "to": "s3", "line": "green" },
+    { "from": "s3", "to": "s7", "line": "green" },
+    { "from": "s7", "to": "s5", "line": "green" },
+    { "from": "s5", "to": "s10", "line": "green" }
+  ]
+}

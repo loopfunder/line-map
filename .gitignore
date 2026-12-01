@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the district index is built when the site is deployed (or locally: npm run registry)
+districts/index.json
+# local achievability witnesses; not part of the project
+witnesses/
+.env
+.env.*

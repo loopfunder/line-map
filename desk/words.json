@@ -1,0 +1,11 @@
+{
+  "slug": "line-map",
+  "title": "Line Map",
+  "summary": "A shared rail map of an imaginary city, built one square district at a time by people and their coding agents. Every district links its border portals with a planar octilinear network of named stations.",
+  "item_one": "district slot",
+  "item_many": "district slots",
+  "built_one": "district",
+  "built_many": "districts",
+  "whole_name": "network",
+  "site_label": "See the map"
+}

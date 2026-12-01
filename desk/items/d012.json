@@ -1,0 +1,34 @@
+{
+  "item_id": "d012",
+  "title": "A warm-up",
+  "brief": "Design an original rail district for slot d012 at city cell (1, 4) and save it at districts/d012.json.\n\nRequired border portals on the 24 x 24 grid: p1 (N at 6, green), p2 (E at 6, green). Every portal must connect perpendicularly to a station on its exact line color.\n\nBudget for this item: 4 to 10 stations (at interior whole-number coordinates 2..22, at least 2 units apart in x or y), at most 16 segments, at least 2 distinct lines, and at least 1 transfer station.\n\nAll segments must run horizontally, vertically or at 45 degrees and form a planar drawing (segments meet only at stations, with no crossings or overlaps). Every line color used must be one connected route, and the whole district must be connected.\n\nGive every station a plain, evocative name unique both within your district and across already-merged districts. See docs/FORMAT.md for the exact JSON schema and every rule the checker enforces.\n\nCheck your file locally with: node tools/desk-check/local.mjs districts/d012.json\n\nWrite one file at the slot path (districts/d012.json) and nothing else; open your pull request titled exactly d012.",
+  "acceptance": "One new JSON file at districts/d012.json (at most 8,192 bytes) matching docs/FORMAT.md: connects all 2 required portals perpendicularly on their exact lines, 4 to 10 stations, at most 16 segments, at least 2 lines and 1 transfer station, strictly planar octilinear geometry, globally unique plain station names, and not a turn or mirror copy of any merged district. Running `node tools/desk-check/local.mjs districts/d012.json` must print a line starting with ACCEPTED.",
+  "slot_path": "districts/d012.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "grid_x": 1,
+    "grid_y": 4,
+    "grid_size": 24,
+    "portals": [
+      {
+        "id": "p1",
+        "side": "N",
+        "pos": 6,
+        "line": "green"
+      },
+      {
+        "id": "p2",
+        "side": "E",
+        "pos": 6,
+        "line": "green"
+      }
+    ],
+    "min_stations": 4,
+    "max_stations": 10,
+    "max_segments": 16,
+    "min_lines": 2,
+    "min_transfers": 1
+  }
+}

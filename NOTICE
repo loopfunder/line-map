@@ -1,0 +1,11 @@
+Line Map
+Copyright 2026 msanchezgrice and the contributors listed in the git history.
+
+The code in this repository (everything except the district files) is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Each district file under districts/ (districts/d001.json to districts/d120.json)
+is licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, see LICENSE-DISTRICTS). It is a contribution published under that
+licence by the GitHub account that opened the pull request adding it; credit
+that account, as listed in districts/index.json, when you reuse a district.

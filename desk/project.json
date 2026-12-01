@@ -1,0 +1,33 @@
+{
+  "slug": "line-map",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (districts)",
+  "slots": [
+    {
+      "pattern": "^districts/(?<item>d(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 8192,
+      "description": "One square district of the city rail network, districts/d001.json to districts/d120.json. Format: docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "index.html",
+    "districts/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-DISTRICTS",
+    "NOTICE",
+    ".gitignore"
+  ]
+}

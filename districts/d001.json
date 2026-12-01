@@ -1,0 +1,34 @@
+{
+  "id": "d001",
+  "title": "Old Foundry",
+  "author_note": "Midtown West interchange where the Crimson, Park, Canal and diagonal Gold routes meet.",
+  "stations": [
+    { "id": "s1", "name": "Millpond", "x": 6, "y": 6 },
+    { "id": "s2", "name": "Foundry Cross", "x": 6, "y": 12 },
+    { "id": "s3", "name": "Ironworks", "x": 6, "y": 18 },
+    { "id": "s4", "name": "Smelter Square", "x": 12, "y": 12 },
+    { "id": "s5", "name": "East Quay", "x": 18, "y": 12 },
+    { "id": "s6", "name": "North Basin", "x": 18, "y": 6 },
+    { "id": "s7", "name": "Drydock", "x": 18, "y": 18 },
+    { "id": "s8", "name": "Bellows Lane", "x": 9, "y": 15 },
+    { "id": "s9", "name": "Barge Terrace", "x": 15, "y": 9 }
+  ],
+  "segments": [
+    { "from": "p1", "to": "s1", "line": "green" },
+    { "from": "s1", "to": "s2", "line": "green" },
+    { "from": "s2", "to": "s3", "line": "green" },
+    { "from": "s3", "to": "p5", "line": "green" },
+    { "from": "p6", "to": "s2", "line": "red" },
+    { "from": "s2", "to": "s4", "line": "red" },
+    { "from": "s4", "to": "s5", "line": "red" },
+    { "from": "s5", "to": "p3", "line": "red" },
+    { "from": "p2", "to": "s6", "line": "teal" },
+    { "from": "s6", "to": "s5", "line": "teal" },
+    { "from": "s5", "to": "s7", "line": "teal" },
+    { "from": "s7", "to": "p4", "line": "teal" },
+    { "from": "s3", "to": "s8", "line": "amber" },
+    { "from": "s8", "to": "s4", "line": "amber" },
+    { "from": "s4", "to": "s9", "line": "amber" },
+    { "from": "s9", "to": "s6", "line": "amber" }
+  ]
+}

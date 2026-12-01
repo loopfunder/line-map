@@ -1,0 +1,38 @@
+{
+  "id": "d002",
+  "title": "Grand Central",
+  "author_note": "The city core: four trunk lines cross at Central Concourse and Civic Dome.",
+  "stations": [
+    { "id": "s1", "name": "West Arcade", "x": 6, "y": 12 },
+    { "id": "s2", "name": "Central Concourse", "x": 12, "y": 12 },
+    { "id": "s3", "name": "Exchange Hall", "x": 18, "y": 12 },
+    { "id": "s4", "name": "Civic Dome", "x": 12, "y": 6 },
+    { "id": "s5", "name": "South Plaza", "x": 12, "y": 18 },
+    { "id": "s6", "name": "Canal Steps", "x": 6, "y": 18 },
+    { "id": "s7", "name": "Custom House", "x": 18, "y": 18 },
+    { "id": "s8", "name": "Treasury Gate", "x": 18, "y": 6 },
+    { "id": "s9", "name": "Opera Steps", "x": 9, "y": 9 },
+    { "id": "s10", "name": "Crown Arch", "x": 12, "y": 3 }
+  ],
+  "segments": [
+    { "from": "p7", "to": "s1", "line": "red" },
+    { "from": "s1", "to": "s2", "line": "red" },
+    { "from": "s2", "to": "s3", "line": "red" },
+    { "from": "s3", "to": "p3", "line": "red" },
+    { "from": "p1", "to": "s10", "line": "blue" },
+    { "from": "s10", "to": "s4", "line": "blue" },
+    { "from": "s4", "to": "s2", "line": "blue" },
+    { "from": "s2", "to": "s5", "line": "blue" },
+    { "from": "s5", "to": "p6", "line": "blue" },
+    { "from": "p8", "to": "s6", "line": "teal" },
+    { "from": "s6", "to": "s5", "line": "teal" },
+    { "from": "s5", "to": "s7", "line": "teal" },
+    { "from": "s7", "to": "p4", "line": "teal" },
+    { "from": "p5", "to": "s6", "line": "purple" },
+    { "from": "s6", "to": "s1", "line": "purple" },
+    { "from": "s1", "to": "s9", "line": "purple" },
+    { "from": "s9", "to": "s4", "line": "purple" },
+    { "from": "s4", "to": "s8", "line": "purple" },
+    { "from": "s8", "to": "p2", "line": "purple" }
+  ]
+}

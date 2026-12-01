@@ -1,0 +1,19 @@
+# Every protected path needs the creator's review. Contributors only ever add
+# a file under districts/ through the desk; those are merged by the trusted stage.
+/tools/                @msanchezgrice
+/.github/              @msanchezgrice
+/desk/                 @msanchezgrice
+/tests/                @msanchezgrice
+/test/                 @msanchezgrice
+/docs/                 @msanchezgrice
+/src/                  @msanchezgrice
+/index.html            @msanchezgrice
+/districts/index.json  @msanchezgrice
+/package.json          @msanchezgrice
+/README.md             @msanchezgrice
+/CONTRIBUTING.md       @msanchezgrice
+/SECURITY.md           @msanchezgrice
+/LICENSE               @msanchezgrice
+/LICENSE-DISTRICTS     @msanchezgrice
+/NOTICE                @msanchezgrice
+/.gitignore            @msanchezgrice
