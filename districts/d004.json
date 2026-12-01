@@ -1,0 +1,24 @@
+{
+  "id": "d004",
+  "title": "Paperworks Bend",
+  "author_note": "The Park line follows the old paper mill's conveyor. Change at Paper Crane for the Crimson line to the drying loft and lantern roof.",
+  "stations": [
+    { "id": "s1", "name": "Spindle", "x": 20, "y": 6 },
+    { "id": "s2", "name": "Paper Crane", "x": 14, "y": 12 },
+    { "id": "s3", "name": "Pulp Yard", "x": 6, "y": 12 },
+    { "id": "s4", "name": "Press Court", "x": 3, "y": 9 },
+    { "id": "s5", "name": "Sluice", "x": 12, "y": 20 },
+    { "id": "s6", "name": "Dry Loft", "x": 14, "y": 18 },
+    { "id": "s7", "name": "Rooflight", "x": 14, "y": 4 }
+  ],
+  "segments": [
+    { "from": "p1", "to": "s1", "line": "green" },
+    { "from": "s1", "to": "s2", "line": "green" },
+    { "from": "s2", "to": "s3", "line": "green" },
+    { "from": "s3", "to": "s4", "line": "green" },
+    { "from": "p2", "to": "s5", "line": "red" },
+    { "from": "s5", "to": "s6", "line": "red" },
+    { "from": "s6", "to": "s2", "line": "red" },
+    { "from": "s2", "to": "s7", "line": "red" }
+  ]
+}
