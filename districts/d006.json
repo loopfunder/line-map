@@ -1,0 +1,22 @@
+{
+  "id": "d006",
+  "title": "Clockglass Quarter",
+  "author_note": "The Civic Line cuts along the old meridian. At Clockglass, change to Canal for the lensmakers' court and the evening observatory.",
+  "stations": [
+    { "id": "s1", "name": "Orrery", "x": 22, "y": 6 },
+    { "id": "s2", "name": "Clockglass", "x": 14, "y": 6 },
+    { "id": "s3", "name": "Meridian", "x": 6, "y": 14 },
+    { "id": "s4", "name": "Night Dial", "x": 6, "y": 20 },
+    { "id": "s5", "name": "Lens Court", "x": 14, "y": 12 },
+    { "id": "s6", "name": "Afterlight", "x": 19, "y": 17 }
+  ],
+  "segments": [
+    { "from": "p1", "to": "s1", "line": "purple" },
+    { "from": "s1", "to": "s2", "line": "purple" },
+    { "from": "s2", "to": "s3", "line": "purple" },
+    { "from": "s3", "to": "s4", "line": "purple" },
+    { "from": "s4", "to": "p2", "line": "purple" },
+    { "from": "s2", "to": "s5", "line": "teal" },
+    { "from": "s5", "to": "s6", "line": "teal" }
+  ]
+}
