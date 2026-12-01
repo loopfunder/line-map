@@ -1,0 +1,145 @@
+{
+  "id": "d015",
+  "title": "Stillwater Aqueduct",
+  "author_note": "Canal skirts the settling basin and returns to Harbor at two platforms. Riders from the south can change at East Spillway or stay aboard to Marl Channel.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "West Gauge House",
+      "x": 3,
+      "y": 12
+    },
+    {
+      "id": "s2",
+      "name": "Marl Channel",
+      "x": 6,
+      "y": 12
+    },
+    {
+      "id": "s3",
+      "name": "Gravel Weir",
+      "x": 11,
+      "y": 12
+    },
+    {
+      "id": "s4",
+      "name": "East Spillway",
+      "x": 18,
+      "y": 12
+    },
+    {
+      "id": "s5",
+      "name": "Pressure Arch",
+      "x": 22,
+      "y": 12
+    },
+    {
+      "id": "s6",
+      "name": "Silt Stair",
+      "x": 18,
+      "y": 22
+    },
+    {
+      "id": "s7",
+      "name": "Reed Screen",
+      "x": 18,
+      "y": 18
+    },
+    {
+      "id": "s8",
+      "name": "Settler Bridge",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "s9",
+      "name": "Flume Crown",
+      "x": 15,
+      "y": 5
+    },
+    {
+      "id": "s10",
+      "name": "Stillwater Court",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "id": "s11",
+      "name": "Lime Gauge",
+      "x": 6,
+      "y": 9
+    }
+  ],
+  "segments": [
+    {
+      "from": "p3",
+      "to": "s1",
+      "line": "blue"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "line": "blue"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "line": "blue"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "line": "blue"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "line": "blue"
+    },
+    {
+      "from": "s5",
+      "to": "p1",
+      "line": "blue"
+    },
+    {
+      "from": "p2",
+      "to": "s6",
+      "line": "teal"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "line": "teal"
+    },
+    {
+      "from": "s7",
+      "to": "s4",
+      "line": "teal"
+    },
+    {
+      "from": "s4",
+      "to": "s8",
+      "line": "teal"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "line": "teal"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "line": "teal"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "line": "teal"
+    },
+    {
+      "from": "s11",
+      "to": "s2",
+      "line": "teal"
+    }
+  ]
+}
