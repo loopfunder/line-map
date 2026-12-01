@@ -37,6 +37,9 @@ jobs:
           set -euo pipefail
           mkdir _site
           cp -R index.html src districts LICENSE LICENSE-DISTRICTS NOTICE _site/
+          for extra in shots thumbs; do
+            if [ -d "$extra" ]; then cp -R "$extra" _site/; fi
+          done
 
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !github.event.repository.private }}
