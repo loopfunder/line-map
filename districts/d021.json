@@ -1,0 +1,161 @@
+{
+  "id": "d021",
+  "title": "Library Margin Courts",
+  "author_note": "Harbor and Civic meet under the Folio Arcade and again at Margin Square. The second platform gives the reading courts a direct way east without a ride back north.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "Index Lantern",
+      "x": 6,
+      "y": 10
+    },
+    {
+      "id": "s2",
+      "name": "Folio Arcade",
+      "x": 9,
+      "y": 13
+    },
+    {
+      "id": "s3",
+      "name": "Bindery Court",
+      "x": 12,
+      "y": 16
+    },
+    {
+      "id": "s4",
+      "name": "Stacks Garden",
+      "x": 12,
+      "y": 20
+    },
+    {
+      "id": "s5",
+      "name": "Margin Square",
+      "x": 10,
+      "y": 20
+    },
+    {
+      "id": "s6",
+      "name": "Script Terrace",
+      "x": 5,
+      "y": 20
+    },
+    {
+      "id": "s7",
+      "name": "Inkstone Walk",
+      "x": 2,
+      "y": 17
+    },
+    {
+      "id": "s8",
+      "name": "Lending Gate",
+      "x": 2,
+      "y": 6
+    },
+    {
+      "id": "s9",
+      "name": "Atlas Gallery",
+      "x": 12,
+      "y": 10
+    },
+    {
+      "id": "s10",
+      "name": "Reading Steps",
+      "x": 6,
+      "y": 16
+    },
+    {
+      "id": "s11",
+      "name": "Bookwell Court",
+      "x": 12,
+      "y": 22
+    },
+    {
+      "id": "s12",
+      "name": "East Archive",
+      "x": 22,
+      "y": 12
+    }
+  ],
+  "segments": [
+    {
+      "from": "p1",
+      "to": "s1",
+      "line": "purple"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "line": "purple"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "line": "purple"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "line": "purple"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "line": "purple"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "line": "purple"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "line": "purple"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "line": "purple"
+    },
+    {
+      "from": "s8",
+      "to": "p4",
+      "line": "purple"
+    },
+    {
+      "from": "p2",
+      "to": "s9",
+      "line": "blue"
+    },
+    {
+      "from": "s9",
+      "to": "s2",
+      "line": "blue"
+    },
+    {
+      "from": "s2",
+      "to": "s10",
+      "line": "blue"
+    },
+    {
+      "from": "s5",
+      "to": "s11",
+      "line": "blue"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "line": "blue"
+    },
+    {
+      "from": "s12",
+      "to": "p3",
+      "line": "blue"
+    },
+    {
+      "from": "s10",
+      "to": "s5",
+      "line": "blue"
+    }
+  ]
+}
