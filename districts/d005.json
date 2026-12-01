@@ -1,0 +1,24 @@
+{
+  "id": "d005",
+  "title": "Rainmarket Elbow",
+  "author_note": "Harbor bends toward the cistern below the market. Change to Gold for the rooftop rain collectors and Thunder Steps.",
+  "stations": [
+    { "id": "s1", "name": "Dripline", "x": 5, "y": 12 },
+    { "id": "s2", "name": "Rainmarket", "x": 11, "y": 12 },
+    { "id": "s3", "name": "Gutter Walk", "x": 16, "y": 17 },
+    { "id": "s4", "name": "Cistern", "x": 12, "y": 21 },
+    { "id": "s5", "name": "Roof Catch", "x": 11, "y": 4 },
+    { "id": "s6", "name": "Mist Pier", "x": 17, "y": 4 },
+    { "id": "s7", "name": "Thunder Steps", "x": 22, "y": 9 }
+  ],
+  "segments": [
+    { "from": "p2", "to": "s1", "line": "blue" },
+    { "from": "s1", "to": "s2", "line": "blue" },
+    { "from": "s2", "to": "s3", "line": "blue" },
+    { "from": "s3", "to": "s4", "line": "blue" },
+    { "from": "s4", "to": "p1", "line": "blue" },
+    { "from": "s2", "to": "s5", "line": "amber" },
+    { "from": "s5", "to": "s6", "line": "amber" },
+    { "from": "s6", "to": "s7", "line": "amber" }
+  ]
+}
