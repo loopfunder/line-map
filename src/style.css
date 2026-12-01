@@ -521,7 +521,7 @@ button:hover { border-color: var(--ink); box-shadow: none; }
 .district-details h3 { padding-bottom: .5rem; font-size: 1.65rem; }
 .map-key { color: var(--muted); font-size: .9rem; }
 .station-number { margin-right: .55rem; color: var(--accent); font: 600 .82rem var(--mono); }
-.map-stage .map-station-node text { opacity: 0; pointer-events: none; }
+.map-stage .map-station-node text, .map-stage .atlas-station text { opacity: 0; pointer-events: none; }
 .map-stage .map-station-node:is(:hover,:focus) text { opacity: 1; }
 .district-header, .district-actions { text-align: left; justify-content: start; }
 .district-header h2, .district-note, .district-actions { margin-inline: 0; }
@@ -613,7 +613,7 @@ button:hover { border-color: var(--ink); box-shadow: none; }
 .map-frame { border: 0; border-bottom: 1px solid var(--rule); }
 .map-stage { aspect-ratio: 1.95; min-height: 0; }
 .close-view .located-sheet .named-stop text { opacity: 1; font-size: 1.22px; }
-.located-sheet > rect:first-child { fill: #fff1ce; }
+.located-sheet > rect:first-of-type { fill: #fff1ce; }
 .map-under, .chart .network-count, .chart .line-legend { margin: 0; padding: .55rem 1rem; }
 .map-under { flex-direction: row-reverse; justify-content: space-between; }
 .chart .network-count { border-top: 1px solid var(--rule); }
@@ -648,3 +648,44 @@ button:hover { border-color: var(--ink); box-shadow: none; }
   .plate { float: none; margin: 0 0 .8rem; width: 100%; }
   .plate img { height: 5rem; }
 }
+.world-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; margin:.65rem 0; }
+.world-controls a { display:inline-flex; align-items:center; min-height:44px; }
+.world-controls label { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+#replay-panel, #happening { padding:.8rem 1rem; border:1px solid var(--rule); background:var(--card); }
+#replay-panel p, #happening h3 { margin:.3rem 0; }
+#happening ul { margin:.5rem 0; padding-left:1.2rem; overflow-wrap:anywhere; }
+.replay-range { flex:1 1 14rem; }
+.replay-range input { min-width:6rem; max-width:100%; flex:1; }
+.map-slot rect { fill:#f7f5e9; stroke:#819185; stroke-width:.24; stroke-dasharray:1.2 .8; }
+.map-slot text { fill:#4a5b51; font:600 2.1px system-ui,sans-serif; pointer-events:none; }
+.map-slot[role=button], [data-built] { cursor:pointer; }
+.map-slot:is(:hover,:focus-visible) rect { fill:#fdf4d8; stroke:#794728; stroke-width:.55; }
+.map-slot[data-state=claimed] rect { fill:#efdfb9; stroke:#825622; }
+.map-slot:is([data-state=submitted],[data-state=agreeing],[data-state=checked]) rect { fill:#dbece4; stroke:#285c4e; stroke-width:.55; }
+.map-slot[data-state=historical] rect { fill:#d6d9cd; stroke:#66706b; stroke-dasharray:.4 .6; }
+.map-slot .slot-stamp { font-size:1.7px; }
+.map-slot .marker-handle { font-size:1.35px; opacity:0; }
+.map-slot:is(:hover,:focus) .marker-handle { opacity:1; }
+.visitor-pin { fill:#6e4683; stroke:white; stroke-width:.45; }
+#slot-dialog { width:min(28rem, calc(100% - 2rem)); padding:.75rem; max-height:85vh; color:var(--ink); background:var(--card); border:1px solid var(--rule); }
+#slot-dialog::backdrop { background:#152e2e88; }
+#slot-dialog form { display:flex; justify-content:flex-end; margin-bottom:.4rem; }
+#slot-dialog .slot-preview { height:7rem; }
+.slot-how { font-size:.88rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-slot:is([data-state=submitted],[data-state=agreeing],[data-state=checked]) rect { animation:check-outline 1.7s ease-in-out infinite alternate; }
+  .arriving { animation:arrive .9s ease-out both; }
+  .arriving > rect:first-of-type { animation:paper-flash 1.4s ease-out; }
+}
+@keyframes check-outline { to { stroke-opacity:.4; } }
+@keyframes arrive { from { opacity:.25; transform:translateY(-2px); } }
+@keyframes paper-flash { from { fill:#f9ce7a; } }
+.chart > .world-controls { margin-inline: 1rem; }
+.map-slot.located-sheet[data-state=open] rect { fill:#f7e5be; }
+
+.map-credit { opacity:0; pointer-events:none; fill:#254c3d; stroke:#fdfbf6; stroke-width:.42; paint-order:stroke; font:600 1.25px system-ui,sans-serif; }
+[data-built]:is(:hover,:focus-within) .map-credit { opacity:1; }
+@media (prefers-reduced-motion: no-preference) {
+  .arriving .map-credit { animation:arrival-credit 3s ease-out; }
+}
+@keyframes arrival-credit { 0%, 80% { opacity:1; } to { opacity:0; } }

@@ -114,3 +114,49 @@ Node 22 or newer, standard library only, no dependencies to install.
   account and deletes them after merge or close.
 - The Pages deploy job in `.github/workflows/main.yml` is skipped while the
   repository is private.
+
+## Watch the map being built
+
+Choose a sheet to center the map, or use Whole city to see every district. Select a district on the stitched map or focus it and press Enter. An open district
+has an illustrated brief with its tier, estimated minutes, compute class and a
+**Claim this spot** link for that district. A built district opens its sheet.
+Selecting a station still plans a journey. The board can link back to either kind
+of district with `#d007`.
+
+**Happening now** lists work in progress and recent placements. The viewer reads
+public activity and the relative `./districts/index.json` independently every
+15 seconds while visible. A desk outage leaves local index polling active, and
+a failed index refresh preserves the last good map. On a first visit without
+an index, the viewer identifies the bundled sample sheets.
+
+Choose **Replay** or open `?replay=1`. Use the history slider, Play/Pause, speed
+selector and **Back to live** on the map. Undated districts appear in published
+order. Former installations use outlines when their tracks are unavailable.
+The last frame shows the current published railway. Reduced motion starts the
+replay paused, removes animation and leaves visitor markers off. **Show visitors**
+opts in and **Hide visitors** leaves the channel.
+
+### Headless verification and replay capture
+
+The site runs with its existing static assets. With a generated district index
+and an existing Playwright/Chromium installation, run these optional dev tools
+from the project directory. Capture also uses an installed ffmpeg executable.
+
+```sh
+node --test test/live-view.test.mjs
+node tools/check-live-view.mjs
+node tools/check-sheet-view.mjs
+node tools/make-replay.mjs --recorded
+```
+
+All three headless tools accept `--driver /path/to/playwright`, `--browser /path/to/chromium`
+and `--single-process` for an existing headless shell. Pass `--site /path/to/site`
+to exercise an assembled Pages directory. They load the Pages file
+layout under `/line-map/` in an isolated browser context. Interaction checks use
+recorded public reads and a fake presence channel. The sheet check compares actual track endpoints and credits for
+d015, d021 and d028 and follows a selected sheet through publication and removal.
+The capture writes `shots/art-history.webm` and `shots/art-history.jpg`.
+With `--recorded` it uses the recorded timeline and the public Git addition dates
+for districts missing from that recording. Run it with the matching index and
+checkout. Without that flag it reads the public timeline, with published order as
+the offline fallback. Pages includes the original recap and both art history files.

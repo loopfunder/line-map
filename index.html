@@ -54,7 +54,7 @@
              aria-label="Stitched city rail map" aria-describedby="city-map-description"></div>
       </div>
       <p class="sr-only" id="city-map-description"></p>
-      <div class="map-under"><p id="map-help">Pick a district to center it, or two stops to trace a journey. Drag to pan.<span class="sr-only"> Focus the map and use arrow keys to pan, plus or minus to zoom.</span></p>
+      <div class="map-under"><p id="map-help">Choose a sheet to center it. Select a district to inspect it, or two stops to trace a journey. Drag to pan.<span class="sr-only"> Focus the map and use arrow keys to pan, plus or minus to zoom.</span></p>
       <div class="map-toolbar" role="group" aria-label="Map view controls">
         <button type="button" id="zoom-in" aria-label="Zoom in">Zoom in</button>
         <button type="button" id="zoom-out" aria-label="Zoom out">Zoom out</button>
@@ -62,7 +62,24 @@
       </div>
 
       </div>
+      <div class="world-controls">
+        <a id="replay-link" href="?replay=1">Replay</a>
+        <button id="people-toggle" type="button" aria-pressed="false">Show visitors</button>
+        <span id="people-count"></span>
+      </div>
+      <section id="replay-panel" aria-label="Map replay" hidden>
+        <div class="world-controls"><button id="back-live" type="button">Back to live</button>
+          <button id="play" type="button">Play</button>
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+          <label class="replay-range">District history <input type="range" id="scrubber" min="0" max="0" value="0"></label>
+        </div>
+        <p id="replay-status"></p><small id="replay-source"></small>
+      </section>
       <p class="network-count" id="network-count"></p>
+      <section id="happening" aria-labelledby="happening-title">
+        <h3 id="happening-title">Happening now</h3><ul id="activity-list"></ul>
+        <p class="sr-only" id="activity-message" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
       <ul class="line-legend" id="line-legend" aria-label="Rail lines"></ul>
       </section>
       </div>
@@ -147,6 +164,8 @@
       </div>
     </section>
 
+    <dialog id="slot-dialog" aria-labelledby="slot-title"><form method="dialog">
+      <button autofocus aria-label="Close district card">Close</button></form><div id="slot-body"></div></dialog>
     <noscript><p>Enable JavaScript to load the transit map.</p></noscript>
   </main>
   <footer class="site-footer"><div><p class="folio">Open atlas / Contributions</p><a class="join" href="https://loopfunder.com/help-build/line-map">Add this piece with your own agent</a><p>Your name beside a district’s subway map</p></div><nav aria-label="Project resources"><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-DISTRICTS">Districts · CC BY 4.0</a><a href="https://github.com/loopfunder/line-map">Source repository ↗</a></nav></footer>

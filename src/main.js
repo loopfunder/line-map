@@ -10,6 +10,10 @@ import {
 } from './network.js';
 import { sampleCity, sampleDistricts } from './samples.js';
 
+import { LiveMap, desk, readDesk, claimUrl, stateLabel, handle, relative, poll } from './live.js';
+import { playback } from './replay.js';
+import { presence } from './presence.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function isDistrictId(id) {
@@ -31,9 +35,9 @@ function validateDistrictEntry(entry) {
   return true;
 }
 
-export async function loadNetwork(fetchIndex = fetch) {
+export async function loadNetwork(fetchIndex = fetch, previous = null, signal = AbortSignal.timeout(8000)) {
   try {
-    const response = await fetchIndex('./districts/index.json');
+    const response = await fetchIndex('./districts/index.json', {cache:'no-cache', signal});
     if (!response.ok) throw new Error('Index unavailable');
     const data = await response.json();
     if (!Array.isArray(data?.districts)) throw new Error('Invalid index');
@@ -53,7 +57,7 @@ export async function loadNetwork(fetchIndex = fetch) {
 
     return { districts, city, fallback: false };
   } catch {
-    return { districts: sampleDistricts, city: sampleCity, fallback: true };
+    return previous ?? { districts: sampleDistricts, city: sampleCity, fallback: true };
   }
 }
 
@@ -210,7 +214,7 @@ function drawDistrictInto(group, district, {
 
     const node = svgEl('g', onStationClick
       ? { class: 'map-station-node', tabindex: '0', role: 'button', 'data-station-key': sk, 'aria-label': `${s.name} in ${district.title}` }
-      : {});
+      : {class:showDistrictTag ? 'atlas-station' : undefined});
 
     if (onStationClick && index % 3 === 0) node.classList.add('named-stop');
 
@@ -324,10 +328,11 @@ function thumbnail(path) {
   return img;
 }
 
-function slotCard(slot) {
+function slotCard(slot, row = null, selected = false) {
   const { detail } = slot;
-  const card = el('li', 'slot-card');
-  card.id = `slot-${slot.id}`;
+  const card = el(selected ? 'article' : 'li', 'slot-card');
+  card.dataset.card = slot.id;
+  if (!selected) card.id = `slot-${slot.id}`;
   const preview = el('div', 'slot-preview');
   preview.append(thumbnail(detail.preview));
   const copy = el('div', 'slot-copy');
@@ -335,16 +340,21 @@ function slotCard(slot) {
   copy.append(
     el('p', 'card-kicker', `${slot.id} · cell (${slot.grid_x}, ${slot.grid_y})`),
     el('h3', 'card-title', slot.title),
-    el('p', 'slot-effort', `${detail.tier} · ${effort.minutes} min · ${effort.model} model`),
+    el('p', 'slot-effort', `${detail.tier} · ${effort.minutes} min · ${effort.model} compute`),
     el('p', 'slot-summary', detail.summary),
   );
   const requirements = el('details', 'slot-brief');
   const list = el('ul');
   list.append(...detail.needs.map(need => el('li', null, need)));
   requirements.append(el('summary', null, 'Read the requirements'), list, el('p', null, effort.why));
-  const join = el('a', 'slot-join', 'Add this piece with your own agent');
-  join.href = `https://loopfunder.com/help-build/line-map?claim=${slot.id}`;
-  copy.append(requirements, join);
+  if (selected) copy.querySelector('h3').id = 'slot-title';
+  const status = el('p', 'slot-effort', stateLabel(row));
+  const join = el('a', 'slot-join', 'Claim this spot');
+  join.href = claimUrl(slot.id);
+  copy.append(requirements);
+  if (row) copy.append(status);
+  else copy.append(el('h4', 'slot-how', 'How it works'),
+    el('p', null, 'Reserve this district on the board and give the instructions to your agent.'), join);
   card.append(preview, copy);
   return card;
 }
@@ -425,36 +435,63 @@ async function mount() {
   const portalList = get('portal-list');
   const statusMessage = get('status-message');
 
-  const { districts, city, fallback } = await loadNetwork();
-  const graph = buildCityGraph(districts);
-
-  const inspect = get('inspect');
-  const tiers = new Map((city.slots ?? []).map(slot => [slot.id, slot.detail?.tier]));
-  const featured = districts.find(d => tiers.get(d.id) === 'showcase') ?? districts[0];
-  get('atlas-chart').hidden = !featured;
-  get('sheet-controls').hidden = !featured;
-  get('loading').hidden = true;
-  get('empty').hidden = Boolean(featured);
-  get('collection').hidden = !featured;
-  get('network-message').hidden = !fallback;
-  const totalStations = districts.reduce((sum, d) => sum + d.stations.length, 0);
-  const totalSegments = districts.reduce((sum, d) => sum + d.segments.length, 0);
-  const slotTotal = city.slots?.length ?? districts.length;
-  get('network-count').textContent =
-    `${districts.length} of ${slotTotal} districts built · ${totalStations} stations · ${totalSegments} segments`;
-
-  const occupied = new Set(districts.map(d => d.id));
-  const openSlots = (city.slots ?? []).filter(slot => slot.detail && !occupied.has(slot.id));
-  const tierSelect = get('slot-tier');
-  get('open-slots').hidden = fallback || !(city.slots ?? []).some(slot => slot.detail);
-  get('open-shortcut').hidden = get('open-slots').hidden;
-  function renderSlots() {
-    const visible = openSlots.filter(slot => !tierSelect.value || slot.detail.tier === tierSelect.value);
-    get('slot-count').textContent = `${visible.length} open ${visible.length === 1 ? 'district' : 'districts'}`;
-    get('slot-list').replaceChildren(...visible.map(slotCard));
+  const world = new LiveMap();
+  world.publish(await loadNetwork());
+  let {city, fallback} = world.index;
+  let districts = world.districts(), graph = buildCityGraph(districts);
+  const inspect = get('inspect'), tierSelect = get('slot-tier');
+  const dialog = get('slot-dialog');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let selectedSlot, replayFrame, slotSignature, worldSignature, markerSignature;
+  let announcementStates = new Map(), deskOnline = false;
+  let highlights = new Set(), visitors = [], visitorsWanted = !reduced.matches;
+  let replaying = false, leaving = false;
+  const marker = id => fallback ? null : world.marker(id);
+  function renderHeader() {
+    const hasLots = districts.length > 0 || city.slots?.some(slot => slot.detail);
+    get('atlas-chart').hidden = !hasLots && !replaying;
+    get('sheet-controls').hidden = !hasLots || replaying;
+    get('loading').hidden = true;
+    get('empty').hidden = districts.length > 0 || replaying;
+    get('collection').hidden = !districts.length || replaying;
+    get('network-message').hidden = !fallback;
+    get('open-slots').hidden = replaying || fallback || !city.slots?.some(slot => slot.detail);
+    get('open-shortcut').hidden = get('open-slots').hidden;
+    const stations = districts.reduce((n, d) => n + d.stations.length, 0);
+    const segments = districts.reduce((n, d) => n + d.segments.length, 0);
+    get('network-count').textContent = districts.length + ' of ' + (city.slots?.length ?? districts.length) +
+      ' districts built · ' + stations + ' stations · ' + segments + ' segments';
   }
+  function renderSlots() {
+    const visible = (city.slots ?? []).filter(slot => slot.detail && !graph.byId.has(slot.id) && !marker(slot.id)
+      && (!tierSelect.value || slot.detail.tier === tierSelect.value));
+    const signature = JSON.stringify(visible);
+    if (signature === slotSignature) return;
+    slotSignature = signature;
+    get('slot-count').textContent = visible.length + (visible.length === 1 ? ' open district' : ' open districts');
+    get('slot-list').replaceChildren(...visible.map(slot => slotCard(slot)));
+  }
+  function cardFor(id) {
+    const slot = city.slots?.find(s => s.id === id);
+    if (!slot?.detail || replaying) return;
+    if (lotSelect.value !== id) centerLot(slot);
+    selectedSlot = id;
+    get('slot-body').replaceChildren(slotCard(slot, marker(id), true));
+    if (!dialog.open) dialog.showModal();
+    pointAt(id);
+  }
+  dialog.addEventListener('close', () => {
+    if (selectedSlot && location.hash === '#' + selectedSlot && !graph.byId.has(selectedSlot)) {
+      const url = new URL(location.href);
+      url.hash = '';
+      history.replaceState(null, '', url);
+    }
+    if (!activeDistrict && fromCover) inspect.focus({preventScroll:true});
+    else if (!activeDistrict) citySvg?.querySelector('[data-slot="' + selectedSlot + '"][role=button], [data-built="' + selectedSlot + '"] a')?.focus({preventScroll:true});
+    if (!activeDistrict) fromCover = false;
+    selectedSlot = null;
+  });
   tierSelect.addEventListener('change', renderSlots);
-  renderSlots();
 
   // Populate line legend.
   legend.replaceChildren(...LINE_ORDER.map((key) => {
@@ -467,37 +504,18 @@ async function mount() {
   }));
 
   // Populate route planner dropdowns.
-  const sortedStations = [...graph.stations.values()].sort((a, b) =>
-    a.name.localeCompare(b.name) || a.districtId.localeCompare(b.districtId),
-  );
+
   function fillSelect(select, placeholder) {
     select.replaceChildren();
     const empty = el('option', null, placeholder);
     empty.value = '';
     select.append(empty);
-    for (const st of sortedStations) {
+    for (const st of [...graph.stations.values()].sort((a,b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key))) {
       const opt = el('option', null, `${st.name} (${st.districtTitle})`);
       opt.value = st.key;
       select.append(opt);
     }
   }
-  fillSelect(fromSelect, 'Choose origin station…');
-  fillSelect(toSelect, 'Choose destination station…');
-
-  const lotSelect = get('lot-select');
-  for (const [label, lots] of [['Built districts', districts], ['Open districts', openSlots]]) {
-    if (!lots.length) continue;
-    const group = el('optgroup');
-    group.label = label;
-    for (const lot of lots) {
-      const option = el('option', null, `${lot.id.toUpperCase()} · ${lot.title ?? lot.id}`);
-      option.value = lot.id;
-      group.append(option);
-    }
-    lotSelect.append(group);
-  }
-
-  let selectedLot = featured;
   function lotBounds(lot) {
     const gs = city.grid_size ?? 24;
     return { x: (lot.grid_x - 0.16) * gs, y: (lot.grid_y - 0.16) * gs, w: gs * 1.32, h: gs * 1.32 };
@@ -515,36 +533,75 @@ async function mount() {
     }
   }
 
-  function selectLot(lot) {
+  const lotSelect = get('lot-select');
+  let selectedLot;
+  function lookupLot(id) {
+    return graph.byId.get(id) ?? city.slots?.find(slot => slot.id === id && slot.detail);
+  }
+
+  function updateChooser() {
+    const available = (city.slots ?? []).filter(slot => slot.detail && !graph.byId.has(slot.id));
+    const featured = districts.find(d => city.slots?.some(slot => slot.id === d.id && slot.detail?.tier === 'showcase'));
+    const previousId = selectedLot?.id;
+    selectedLot = lookupLot(previousId) ?? featured ?? districts[0] ?? available[0];
+    lotSelect.replaceChildren();
+    for (const [label, lots] of [['Built districts', districts], ['Open districts', available.filter(s => !marker(s.id))],
+      ['In progress', available.filter(s => marker(s.id))]]) {
+      if (!lots.length) continue;
+      const group = el('optgroup');
+      group.label = label;
+      for (const lot of lots) {
+        const option = el('option', null, lot.id.toUpperCase() + ' · ' + lot.title);
+        option.value = lot.id;
+        group.append(option);
+      }
+      lotSelect.append(group);
+    }
+    if (selectedLot) {
+      if (!previousId && !replaying) viewBox = lotBounds(selectedLot);
+      describeLot(selectedLot);
+    }
+  }
+
+  function describeLot(lot) {
     selectedLot = lot;
     lotSelect.value = lot.id;
-    viewBox = lotBounds(lot);
-    const built = occupied.has(lot.id);
+    const built = graph.byId.has(lot.id);
     inspect.hidden = false;
-    inspect.href = built ? `#${lot.id}` : `#slot-${lot.id}`;
-    inspect.textContent = built ? `Inspect ${lot.title}` : 'Read district brief';
-    get('featured-meta').textContent = `${fallback ? 'Sample ' : ''}${lot.id.toUpperCase()} · cell (${lot.grid_x}, ${lot.grid_y})${built ? ` · ${lot.stations.length} stations` : ' · open'}`;
-
+    inspect.href = '#' + lot.id;
+    inspect.textContent = built ? 'Inspect ' + lot.title : 'Read district brief';
+    const status = built ? lot.stations.length + ' stations' : stateLabel(marker(lot.id));
+    get('featured-meta').textContent = (fallback ? 'Sample ' : '') + lot.id.toUpperCase() +
+      ' · cell (' + lot.grid_x + ', ' + lot.grid_y + ') · ' + status;
     const locator = get('locator');
     locator.setAttribute('viewBox', `0 0 ${city.width} ${city.height}`);
     locator.replaceChildren(...(city.slots?.length ? city.slots : districts).map(cell =>
       svgEl('rect', { x: cell.grid_x + .06, y: cell.grid_y + .06, width: .88, height: .88,
-        class: cell.id === lot.id ? 'located' : occupied.has(cell.id) ? 'occupied' : 'vacant' })));
+        class: cell.id === lot.id ? 'located' : graph.byId.has(cell.id) ? 'occupied' : 'vacant' })));
+  }
+
+  function centerLot(lot) {
+    describeLot(lot);
+    viewBox = lotBounds(lot);
     renderCityMap();
+    pointAt(lot.id);
   }
   lotSelect.addEventListener('change', () => {
-    const lot = graph.byId.get(lotSelect.value) ?? openSlots.find(slot => slot.id === lotSelect.value);
-    if (lot) selectLot(lot);
+    const lot = lookupLot(lotSelect.value);
+    if (lot) centerLot(lot);
   });
 
   function renderCityMap() {
     const focusedStation = document.activeElement?.getAttribute('data-station-key');
+    const focusedSlot = document.activeElement?.closest('[data-slot]')?.dataset.slot;
+    const drawn = replayFrame?.districts ?? districts;
+    const historical = new Set(replayFrame?.outlines);
     const gs = city.grid_size ?? 24;
-    const builtCells = new Set(districts.map((d) => `${d.grid_x},${d.grid_y}`));
-    const routeSegSet = activeRoute
+    const builtCells = new Set(drawn.map((d) => `${d.grid_x},${d.grid_y}`));
+    const routeSegSet = activeRoute && (!replaying || replayFrame?.end)
       ? new Set(activeRoute.segments.map((s) => `${s.districtId}:${s.segIndex}`))
       : null;
-    const routeStationSet = activeRoute ? new Set(activeRoute.stationKeys) : null;
+    const routeStationSet = activeRoute && (!replaying || replayFrame?.end) ? new Set(activeRoute.stationKeys) : null;
 
     citySvg = svgEl('svg', { viewBox: `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}` });
 
@@ -553,29 +610,33 @@ async function mount() {
       if (builtCells.has(`${slot.grid_x},${slot.grid_y}`)) continue;
       const ox = slot.grid_x * gs;
       const oy = slot.grid_y * gs;
-      citySvg.append(svgEl('rect', {
-        x: ox + 0.4, y: oy + 0.4, width: gs - 0.8, height: gs - 0.8,
-        fill: selectedLot?.id === slot.id ? '#f7e5be' : 'none',
-        stroke: '#141414',
-        'stroke-opacity': 0.14,
-        'stroke-width': 0.22,
-        'stroke-dasharray': '1.2 1.2',
-      }));
-      citySvg.append(svgEl('text', {
-        x: ox + gs / 2,
-        y: oy + gs / 2 + 0.6,
-        'text-anchor': 'middle',
-        fill: '#545047',
-        'fill-opacity': 0.55,
-        'font-size': 2.1,
-        'font-weight': 600,
-        'font-family': 'system-ui, sans-serif',
-      }, slot.id));
+      const row = (!replaying || replayFrame?.end) && marker(slot.id);
+      const past = historical.has(slot.id);
+      const status = past ? 'Historical district' : stateLabel(row);
+      const interactive = !replaying && !fallback && Boolean(slot.detail);
+      const label = [slot.title || slot.id, status, slot.detail?.tier, slot.detail && slot.detail.effort.minutes + ' min'].filter(Boolean).join(' · ');
+      const tile = svgEl('g', {'data-slot':slot.id, 'data-state':past ? 'historical' : row?.state || 'open',
+        class:(!replaying && selectedLot?.id === slot.id) ? 'map-slot located-sheet' : 'map-slot', role:interactive ? 'button' : undefined, tabindex:interactive ? 0 : undefined,
+        'aria-label':label});
+      tile.append(svgEl('title', {}, label), svgEl('rect', {x:ox+.4, y:oy+.4, width:gs-.8, height:gs-.8, rx:.3}));
+      const stamp = row || past;
+      tile.append(svgEl('text', {x:ox+gs/2, y:oy+gs/2, 'text-anchor':'middle'}, slot.id));
+      if (stamp) {
+        const line = past ? 'Former tracks' : row.state === 'claimed' ? '⚑ Building' : row.state === 'accepted' ? 'Awaiting tracks' : 'Being checked';
+        tile.append(svgEl('text', {class:'slot-stamp', x:ox+gs/2, y:oy+gs/2+3.2, 'text-anchor':'middle'}, line));
+        if (row?.handle) tile.append(svgEl('text', {class:'marker-handle', x:ox+gs/2, y:oy+gs/2+6, 'text-anchor':'middle'}, row.handle));
+      }
+      if (interactive) {
+        tile.onclick = () => cardFor(slot.id);
+        tile.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); cardFor(slot.id); } };
+      }
+      citySvg.append(tile);
     }
 
-    // Draw every built district stitched onto its grid cell.
-    for (const d of districts) {
-      const g = svgEl('g', { class: d.id === selectedLot?.id ? 'located-sheet' : '' });
+    for (const d of drawn) {
+      const g = svgEl('g', {'data-built':d.id, 'data-slot':d.id, class:!replaying && selectedLot?.id === d.id ? 'located-sheet' : undefined});
+      if (highlights.has(d.id)) g.classList.add('arriving');
+      if (!replaying) g.onclick = () => { centerLot(d); location.hash = d.id; };
       drawDistrictInto(g, d, {
         ox: d.grid_x * gs,
         oy: d.grid_y * gs,
@@ -584,7 +645,7 @@ async function mount() {
         showDistrictTag: true,
         routeSegSet,
         routeStationSet,
-        onStationClick: (sk) => {
+        onStationClick: replaying ? null : (sk) => {
           if (!fromSelect.value || (fromSelect.value && toSelect.value)) {
             fromSelect.value = sk;
             toSelect.value = '';
@@ -594,15 +655,32 @@ async function mount() {
           updateRoute();
         },
       });
+      if (!replaying) {
+        const link = svgEl('a', {href:'#'+d.id, 'aria-label':'Inspect '+d.title});
+        const title = g.lastElementChild;
+        title.removeAttribute('pointer-events');
+        link.append(title);
+        g.append(link);
+      }
+      const credit = handle(d.author) || world.accepted.get(d.id)?.handle;
+      if (credit) {
+        const placed = 'Placed by ' + credit;
+        g.prepend(svgEl('title', {}, d.title + ' · ' + placed));
+        g.append(svgEl('text', {class:'map-credit', x:d.grid_x*gs+0.8, y:d.grid_y*gs+4.4}, placed));
+      }
       citySvg.append(g);
     }
-
+    citySvg.append(svgEl('g', {id:'visitors', 'pointer-events':'none', 'aria-hidden':'true'}));
+    drawVisitors();
     cityMapStage.replaceChildren(citySvg);
     applyViewBox();
+    highlights.clear();
     if (focusedStation) {
       citySvg.querySelector(`[data-station-key="${focusedStation}"]`)?.focus({ preventScroll: true });
     }
-    cityMapDesc.textContent = `${describeCity(districts)} Use arrow keys to pan and plus or minus to zoom. Select two stations here or use the journey desk.`;
+    if (!focusedStation && focusedSlot) citySvg.querySelector(`[data-slot="${focusedSlot}"][tabindex], [data-built="${focusedSlot}"] a`)?.focus({preventScroll:true});
+    cityMapDesc.textContent = describeCity(drawn) + (replaying ? ' Use the history slider to explore placements.' :
+      ' Use arrow keys to pan and plus or minus to zoom. Select two stations here or use the journey desk.');
   }
 
   function updateRoute() {
@@ -675,30 +753,32 @@ async function mount() {
   get('zoom-city').addEventListener('click', () => { viewBox = cityBounds(city); applyViewBox(); });
 
   cityMapStage.addEventListener('pointerdown', (ev) => {
-    if (ev.target instanceof Element && ev.target.closest('.map-station-node')) return;
+    suppressMapClick = false;
+    if (ev.target instanceof Element && ev.target.closest('.map-station-node, [data-built] a')) return;
     if (!ev.isPrimary) return;
     drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, start: { ...viewBox } };
-    cityMapStage.setPointerCapture(ev.pointerId);
   });
 
   cityMapStage.addEventListener('pointermove', (ev) => {
     if (!drag || ev.pointerId !== drag.id) return;
+    if (Math.hypot(ev.clientX-drag.x, ev.clientY-drag.y) < 4) return;
+    cityMapStage.setPointerCapture(ev.pointerId);
+    drag.moved = true;
     viewBox = panViewBox(drag.start, citySvg.getBoundingClientRect(), ev.clientX - drag.x, ev.clientY - drag.y);
     applyViewBox();
   });
 
-  const endDrag = (ev) => { if (drag && ev.pointerId === drag.id) drag = null; };
-  cityMapStage.addEventListener('pointerup', (ev) => {
+  let suppressMapClick = false;
+  const endDrag = ev => {
     if (!drag || ev.pointerId !== drag.id) return;
-    if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 4) {
-      const point = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(citySvg.getScreenCTM().inverse());
-      const gs = city.grid_size ?? 24;
-      const lot = [...districts, ...openSlots].find(cell =>
-        cell.grid_x === Math.floor(point.x / gs) && cell.grid_y === Math.floor(point.y / gs));
-      if (lot) selectLot(lot);
-    }
-    endDrag(ev);
-  });
+    suppressMapClick = Boolean(drag.moved);
+    drag = null;
+  };
+  cityMapStage.addEventListener('click', ev => {
+    if (suppressMapClick) { ev.stopPropagation(); ev.preventDefault(); }
+    suppressMapClick = false;
+  }, true);
+  cityMapStage.addEventListener('pointerup', endDrag);
   cityMapStage.addEventListener('pointercancel', endDrag);
   cityMapStage.addEventListener('lostpointercapture', endDrag);
 
@@ -802,16 +882,10 @@ async function mount() {
     }
   });
   let fromCover = false;
-  inspect.addEventListener('click', () => {
-    fromCover = occupied.has(selectedLot?.id);
-    if (!fromCover && tierSelect.value) {
-      tierSelect.value = '';
-      renderSlots();
-    }
-  });
-  function route() {
+  inspect.addEventListener('click', () => { fromCover = true; });
+  function route(focus = true) {
     const previous = activeDistrict;
-    activeDistrict = districts.find(({ id }) => window.location.hash === `#${id}`) ?? null;
+    activeDistrict = !replaying && districts.find(({ id }) => window.location.hash === `#${id}`) || null;
     networkView.hidden = Boolean(activeDistrict);
     districtView.hidden = !activeDistrict;
     copyStatus.replaceChildren();
@@ -821,8 +895,10 @@ async function mount() {
       const cards = districts.map((d) => districtCard(d, fallback));
       districtList.replaceChildren(...cards.map(({ card }) => card));
       updateRoute();
-      if (previous) {
-        const prevLink = cards[districts.indexOf(previous)]?.link;
+      const targetSlot = location.hash.slice(1);
+      if (targetSlot && !replaying && !dialog.open && !fallback) cardFor(targetSlot);
+      if (previous && focus && !dialog.open) {
+        const prevLink = cards[districts.findIndex(d => d.id === previous.id)]?.link;
         (fromCover ? inspect : prevLink ?? get('site-title')).focus();
         fromCover = false;
       }
@@ -831,7 +907,8 @@ async function mount() {
 
     renderDistrictDetails(activeDistrict);
     statusMessage.textContent = `Viewing district ${activeDistrict.title}.`;
-    districtTitle.focus();
+    pointAt(activeDistrict.id);
+    if (focus) districtTitle.focus();
   }
 
   function backToMap() {
@@ -867,8 +944,183 @@ async function mount() {
     }
   });
 
-  if (featured) selectLot(featured);
-  route();
+  function drawVisitors() {
+    const layer = citySvg?.querySelector('#visitors');
+    if (!layer) return;
+    layer.replaceChildren(...visitors.map(p => {
+      const pin = svgEl('circle', {class:'visitor-pin', cx:p.x, cy:p.y, r:1});
+      pin.append(svgEl('title', {}, p.label));
+      return pin;
+    }));
+  }
+  const peers = presence({
+    unavailable() {
+      visitorsWanted = false;
+      syncLive();
+    },
+    bounds:() => ({width:city.width * city.grid_size, height:city.height * city.grid_size, slots:new Set(city.slots?.map(s => s.id))}),
+    change(rows, count) {
+      visitors = rows;
+      get('people-count').textContent = count ? count + (count === 1 ? ' person here' : ' people here') : '';
+      drawVisitors();
+    },
+  });
+  peers.move({x:city.width*city.grid_size/2, y:city.height*city.grid_size/2});
+  function pointAt(id) {
+    const slot = city.slots?.find(s => s.id === id);
+    if (slot) peers.move({x:(slot.grid_x + .5)*city.grid_size, y:(slot.grid_y + .5)*city.grid_size, slot:id});
+  }
+  cityMapStage.addEventListener('focusin', e => {
+    const station = graph.stations.get(e.target.dataset.stationKey);
+    if (station) peers.move({x:station.worldX, y:station.worldY, slot:station.districtId});
+    else {
+      const tile = e.target.closest('[data-slot]');
+      if (tile) pointAt(tile.dataset.slot);
+    }
+  });
+  cityMapStage.addEventListener('pointermove', e => {
+    const transform = citySvg?.getScreenCTM();
+    if (!transform || replaying || !visitorsWanted) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse());
+    peers.move({x:p.x, y:p.y, slot:e.target.closest('[data-slot]')?.dataset.slot});
+  });
+
+  function strip() {
+    const rows = [], arrivals = [];
+    for (const slot of city.slots ?? []) {
+      const d = graph.byId.get(slot.id), row = marker(slot.id);
+      if (!d && row) rows.push({id:slot.id, title:slot.title, status:stateLabel(row), at:row.since ?? row.at});
+      if (!d || fallback) continue;
+      const event = world.accepted.get(d.id);
+      const by = handle(d.author) || event?.handle;
+      const eventDate = event?.handle === by ? event?.at : null;
+      arrivals.push({id:d.id, title:d.title, status:by ? 'Placed by '+by : 'Placed · contributor unrecorded',
+        at:eventDate ?? world.observed.get(d.id)});
+    }
+    arrivals.sort((a,b) => (new Date(b.at).getTime() || 0) - (new Date(a.at).getTime() || 0));
+    rows.push(...arrivals.slice(0,5));
+    const changes = [];
+    for (const r of rows) if (announcementStates.get(r.id) !== r.status) changes.push(r.title+' · '+r.status);
+    for (const id of announcementStates.keys()) {
+      if (deskOnline && !graph.byId.has(id) && !marker(id)) changes.push(id+' reopened');
+    }
+    announcementStates = new Map(rows.map(r => [r.id, r.status]));
+    const lines = rows.map(r => r.title+' · '+r.status+' · '+relative(r.at));
+    if (!lines.length) lines.push(fallback ? 'Showing sample districts.' : 'Waiting for the first district.');
+    const list = get('activity-list');
+    if (list.textContent !== lines.join('')) list.replaceChildren(...lines.map(line => el('li', null, line)));
+    if (changes.length) get('activity-message').textContent = changes.join('. ');
+  }
+
+  function refresh() {
+    ({city, fallback} = world.index);
+    const next = world.districts();
+    const signature = JSON.stringify([city, next, fallback]);
+    const changed = signature !== worldSignature;
+    const built = new Set(next.map(d => d.id));
+    const markers = JSON.stringify(city.slots?.filter(slot => !built.has(slot.id)).map(slot => {
+      const row = marker(slot.id);
+      return [slot.id, row?.state, row?.handle];
+    }));
+    const markersChanged = markers !== markerSignature;
+    markerSignature = markers;
+    if (changed) {
+      if (worldSignature && !fallback) highlights = new Set(next.filter(d => !graph.byId.has(d.id)).map(d => d.id));
+      worldSignature = signature;
+      districts = next;
+      graph = buildCityGraph(districts);
+      const from = fromSelect.value, to = toSelect.value;
+      fillSelect(fromSelect, 'Choose origin station…'); fillSelect(toSelect, 'Choose destination station…');
+      if (graph.stations.has(from)) fromSelect.value = from;
+      if (graph.stations.has(to)) toSelect.value = to;
+      updateChooser();
+      if (!replaying) {
+        renderHeader();
+        route(false);
+      }
+    }
+    if (!changed && markersChanged) updateChooser();
+    if (selectedSlot && dialog.open) {
+      if (graph.byId.has(selectedSlot) || !city.slots?.some(s => s.id === selectedSlot)) dialog.close();
+      else {
+        const nextCard = slotCard(city.slots.find(s => s.id === selectedSlot), marker(selectedSlot), true);
+        if (get('slot-body').textContent !== nextCard.textContent) {
+          const expanded = get('slot-body').querySelector('details')?.open;
+          get('slot-body').replaceChildren(nextCard);
+          nextCard.querySelector('details').open = expanded;
+        }
+      }
+    }
+    renderSlots();
+    strip();
+    if (replaying) player.updateEnd();
+    else if (!changed && markersChanged) renderCityMap();
+  }
+
+  const indexPoll = poll(async (signal, cancelled) => {
+    const next = await loadNetwork(fetch, world.index, signal);
+    if (!cancelled.aborted && next !== world.index) {
+      world.publish(next);
+      refresh();
+    }
+  }, () => {});
+  const activityPoll = poll(async (signal, cancelled) => {
+    const url = desk('activity');
+    if (world.cursor) url.searchParams.set('since', world.cursor);
+    const page = await readDesk(url, signal);
+    if (cancelled.aborted) return;
+    world.activity(page);
+    deskOnline = true;
+    refresh();
+  }, () => { deskOnline = false; world.live.clear(); refresh(); });
+
+  function syncLive() {
+    const live = !leaving && !document.hidden;
+    indexPoll(live);
+    activityPoll(live);
+    peers.enable(live && !replaying && visitorsWanted);
+    get('people-toggle').setAttribute('aria-pressed', String(visitorsWanted));
+    get('people-toggle').textContent = visitorsWanted ? 'Hide visitors' : 'Show visitors';
+  }
+  get('people-toggle').onclick = () => { visitorsWanted = !visitorsWanted; syncLive(); };
+  reduced.addEventListener('change', () => { visitorsWanted = !reduced.matches; syncLive(); });
+  document.addEventListener('visibilitychange', syncLive);
+  addEventListener('pagehide', () => { leaving = true; syncLive(); });
+  addEventListener('pageshow', () => { leaving = false; syncLive(); });
+  let liveView;
+  const player = playback({reduced, world:() => ({districts, slots:city.slots ?? []}),
+    draw(frame, animate) {
+      replayFrame = frame;
+      if (animate && frame?.step && !frame.step.remove) highlights.add(frame.step.id);
+      if (frame) {
+        get('network-count').textContent = frame.count + (frame.count === 1 ? ' district' : ' districts') + ' on the map';
+        renderCityMap();
+      } else { renderHeader(); route(false); }
+    },
+    mode(enabled) {
+      replaying = enabled;
+      if (enabled) {
+        liveView = viewBox;
+        viewBox = cityBounds(city);
+        networkView.hidden = false;
+        districtView.hidden = true;
+        if (dialog.open) dialog.close();
+      } else {
+        viewBox = liveView;
+        indexPoll(false);
+        activityPoll(false);
+      }
+      for (const id of ['people-toggle','people-count','happening','map-help']) get(id).hidden = enabled;
+      document.querySelector('.route-planner').hidden = enabled;
+      document.querySelector('.directory[aria-labelledby="directory-heading"]').hidden = enabled;
+      renderHeader();
+      syncLive();
+    },
+  });
+  refresh();
+  if (activeDistrict) districtTitle.focus();
+  void player.sync();
+  syncLive();
 }
 
 if (typeof document !== 'undefined') void mount();
