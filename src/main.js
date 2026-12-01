@@ -73,12 +73,22 @@ function svgEl(tag, attrs = {}, text) {
   return node;
 }
 
+export function districtPermalink(href, id) {
+  const url = new URL(href);
+  url.search = '';
+  url.hash = id;
+  return url.href;
+}
+
 function renderAuthor(byline, author) {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author) && author !== 'unknown';
   const name = author?.startsWith('~') ? author.slice(1) : author;
-  byline.hidden = !name || name === 'unknown';
-  if (byline.hidden) return;
+  byline.hidden = false;
+  if (!name || name === 'unknown') {
+    byline.textContent = 'Contributor not recorded';
+    return;
+  }
 
   const attribution = el(hasHandle ? 'a' : 'span', null, name);
   if (hasHandle) attribution.href = `https://github.com/${author}`;
@@ -131,18 +141,6 @@ function drawDistrictInto(group, district, {
       group.append(svgEl('line', { x1: ox + g, y1: oy, x2: ox + g, y2: oy + gs, stroke: '#141414', 'stroke-opacity': 0.07, 'stroke-width': 0.1 }));
       group.append(svgEl('line', { x1: ox, y1: oy + g, x2: ox + gs, y2: oy + g, stroke: '#141414', 'stroke-opacity': 0.07, 'stroke-width': 0.1 }));
     }
-  }
-
-  if (showDistrictTag) {
-    const label = svgEl('text', {
-      x: ox + 0.8,
-      y: oy + 2.1,
-      fill: '#545047',
-      'font-size': 1.55,
-      'font-weight': 700,
-      'font-family': 'system-ui, sans-serif',
-    }, district.id.toUpperCase());
-    group.append(label);
   }
 
   // Draw rail segments.
@@ -201,7 +199,7 @@ function drawDistrictInto(group, district, {
   }
 
   // Draw stations.
-  for (const s of district.stations) {
+  for (const [index, s] of district.stations.entries()) {
     const sk = stationKey(district.id, s.id);
     const lines = linesByStation.get(s.id) ?? new Set();
     const isTransfer = lines.size >= 2;
@@ -237,6 +235,7 @@ function drawDistrictInto(group, district, {
     }
 
     if (showLabels) {
+      node.append(svgEl('title', {}, s.name));
       const labelY = s.y <= 4 ? oy + s.y + 2.05 : oy + s.y - 1.25;
       const anchor = s.x <= 4 ? 'start' : s.x >= gs - 4 ? 'end' : 'middle';
       const labelX = anchor === 'start' ? ox + s.x - 0.3 : anchor === 'end' ? ox + s.x + 0.3 : ox + s.x;
@@ -252,7 +251,7 @@ function drawDistrictInto(group, district, {
         'font-weight': isTransfer || isRoute ? 700 : 550,
         'font-family': 'system-ui, sans-serif',
         opacity: dimmed ? 0.35 : 1,
-      }, s.name));
+      }, showGrid ? String(index + 1).padStart(2, '0') : s.name));
     }
 
     if (onStationClick) {
@@ -263,6 +262,14 @@ function drawDistrictInto(group, district, {
       });
     }
     group.append(node);
+  }
+  if (showDistrictTag) {
+    group.append(svgEl('text', {
+      x: ox + 0.8, y: oy + 2.1, fill: '#545047',
+      'font-size': 1.55, 'font-weight': 700, 'font-family': 'system-ui, sans-serif',
+      stroke: '#fdfbf6', 'stroke-width': 0.65, 'stroke-linejoin': 'round',
+      'paint-order': 'stroke', 'pointer-events': 'none',
+    }, district.title.length > 18 ? `${district.title.slice(0, 17)}…` : district.title));
   }
 }
 
@@ -365,6 +372,17 @@ async function mount() {
   const { districts, city, fallback } = await loadNetwork();
   const graph = buildCityGraph(districts);
 
+  const inspect = get('inspect');
+  const featured = districts[0];
+  if (featured) {
+    inspect.href = `#${featured.id}`;
+    inspect.textContent = `Inspect ${featured.title}`;
+    inspect.hidden = false;
+    get('featured-meta').textContent = `${fallback ? 'Sample' : 'Sheet'} ${featured.id.toUpperCase()} / ${featured.stations.length} stations`;
+  }
+  get('loading').hidden = true;
+  get('empty').hidden = Boolean(featured);
+  get('collection').hidden = !featured;
   get('network-message').hidden = !fallback;
   const totalStations = districts.reduce((sum, d) => sum + d.stations.length, 0);
   const totalSegments = districts.reduce((sum, d) => sum + d.segments.length, 0);
@@ -476,7 +494,7 @@ async function mount() {
     if (focusedStation) {
       citySvg.querySelector(`[data-station-key="${focusedStation}"]`)?.focus({ preventScroll: true });
     }
-    cityMapDesc.textContent = describeCity(districts);
+    cityMapDesc.textContent = `${describeCity(districts)} Use arrow keys to pan and plus or minus to zoom. Select two stations here or use the journey desk.`;
   }
 
   function updateRoute() {
@@ -523,7 +541,7 @@ async function mount() {
     for (const leg of route.legs) {
       const li = el('li');
       const pill = el('span', 'line-pill', LINE_META[leg.line]?.label ?? leg.line);
-      pill.style.background = LINE_META[leg.line]?.color ?? '#141414';
+      pill.style.setProperty('--line-color', LINE_META[leg.line]?.color ?? '#141414');
       const fromName = graph.stations.get(leg.from)?.name ?? leg.from;
       const toName = graph.stations.get(leg.to)?.name ?? leg.to;
       li.append(pill, el('span', null, ` ${fromName} → ${toName} (${leg.stops} ${leg.stops === 1 ? 'stop' : 'stops'})`));
@@ -586,7 +604,7 @@ async function mount() {
   });
 
   function renderDistrictDetails(district) {
-    districtKicker.textContent = `${district.id} · city cell (${district.grid_x}, ${district.grid_y})`;
+    districtKicker.textContent = `${fallback ? 'Sample sheet · ' : ''}${district.id} · city cell (${district.grid_x}, ${district.grid_y})`;
     districtTitle.textContent = district.title;
     renderAuthor(districtAuthor, district.author);
     districtNote.hidden = !district.author_note;
@@ -603,15 +621,16 @@ async function mount() {
     districtDesc.textContent = describeDistrict(district);
 
     const linesBySt = stationLinesMap(district);
-    stationList.replaceChildren(...district.stations.map((s) => {
+    stationList.replaceChildren(...district.stations.map((s, index) => {
       const li = el('li');
       const lines = [...(linesBySt.get(s.id) ?? [])];
       const left = el('span', null, s.name);
+      left.prepend(el('span', 'station-number', String(index + 1).padStart(2, '0')));
       const right = el('span', 'detail-meta');
       right.append(el('span', null, `(${s.x}, ${s.y}) `));
       for (const l of lines) {
         const pill = el('span', 'line-pill', LINE_META[l]?.label ?? l);
-        pill.style.background = LINE_META[l]?.color ?? '#141414';
+        pill.style.setProperty('--line-color', LINE_META[l]?.color ?? '#141414');
         right.append(pill, el('span', null, ' '));
       }
       li.append(left, right);
@@ -621,7 +640,7 @@ async function mount() {
     portalList.replaceChildren(...district.portals.map((p) => {
       const li = el('li');
       const pill = el('span', 'line-pill', LINE_META[p.line]?.label ?? p.line);
-      pill.style.background = LINE_META[p.line]?.color ?? '#141414';
+      pill.style.setProperty('--line-color', LINE_META[p.line]?.color ?? '#141414');
       const left = el('span');
       left.append(el('span', null, `${p.id} · ${p.side} at ${p.pos} `), pill);
       const conn = graph.portalConnections.get(`${district.id}:${p.id}`);
@@ -638,11 +657,33 @@ async function mount() {
     }));
   }
 
+  const copyStatus = get('copy-status');
+  get('copy-link').addEventListener('click', async () => {
+    if (!activeDistrict) return;
+    const district = activeDistrict;
+    const href = districtPermalink(window.location.href, district.id);
+    try {
+      await navigator.clipboard.writeText(href);
+      if (activeDistrict === district) copyStatus.textContent = 'District link copied.';
+    } catch {
+      if (activeDistrict !== district) return;
+      const input = el('input');
+      input.readOnly = true;
+      input.value = href;
+      input.setAttribute('aria-label', 'District link to copy');
+      copyStatus.replaceChildren('Copy this link: ', input);
+      input.select();
+    }
+  });
+  let fromCover = false;
+  inspect.addEventListener('click', () => { fromCover = true; });
   function route() {
     const previous = activeDistrict;
     activeDistrict = districts.find(({ id }) => window.location.hash === `#${id}`) ?? null;
     networkView.hidden = Boolean(activeDistrict);
     districtView.hidden = !activeDistrict;
+    copyStatus.replaceChildren();
+    document.title = activeDistrict ? `${activeDistrict.title} · Line Map` : 'Line Map';
 
     if (!activeDistrict) {
       const cards = districts.map((d) => districtCard(d));
@@ -650,7 +691,8 @@ async function mount() {
       updateRoute();
       if (previous) {
         const prevLink = cards[districts.indexOf(previous)]?.link;
-        (prevLink ?? get('site-title')).focus();
+        (fromCover ? inspect : prevLink ?? get('site-title')).focus();
+        fromCover = false;
       }
       return;
     }

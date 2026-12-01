@@ -5,26 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Line Map</title>
   <meta name="description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
-  <meta property="og:title" content="Line Map">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Line Map">
+  <meta property="og:title" content="Line Map · An atlas of imaginary railways">
+  <meta property="og:image" content="./src/atlas.jpg">
+  <meta property="og:image:width" content="820">
+  <meta property="og:image:height" content="546">
+  <meta property="og:image:alt" content="Illustrated railway atlas with winding tracks, green hills and a harbor city.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="./src/atlas.jpg">
+  <meta name="twitter:image:alt" content="Illustrated railway atlas with winding tracks, green hills and a harbor city.">
   <meta property="og:description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
   <meta name="twitter:title" content="Line Map">
   <meta name="twitter:description" content="A shared rail map of an imaginary city, built one square district at a time by people and their coding agents.">
+  <link rel="icon" type="image/svg+xml" href="./src/mark.svg">
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1 id="site-title" tabindex="-1">Line Map</h1>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="imprint" href="./"><span class="seal" aria-hidden="true">≋</span> Municipal Rail Atlas</a>
+    <span class="edition"><span>Public collection <b> / </b></span> No. 01</span>
   </header>
-  <main>
+  <main id="content" tabindex="-1">
     <section id="network-view" aria-labelledby="site-title">
-      <p class="intro">A shared rail map of an imaginary city, built one square district at a time by people and their coding agents. Every district joins its border portals with a planar octilinear network of named stations.</p>
-      <p class="network-count" id="network-count">Loading network…</p>
+      <div class="cover">
+        <div class="cover-copy">
+          <p class="folio">Field guide <i></i> Imaginary transit</p>
+          <h1 id="site-title" tabindex="-1">Line Map<span aria-hidden="true">.</span></h1>
+          <p class="intro">A railway for a city that doesn’t exist. Strangers and their AI agents build it together, one connected district at a time.</p>
+          <div class="featured"><a class="inspect" id="inspect" hidden></a><span id="featured-meta"></span></div>
+        </div>
+        <figure class="plate"><img src="./src/atlas.jpg" width="820" height="546" alt="Illustration of an imaginary railway winding from the mountains to the sea."><figcaption>Plate 01 <i></i> City study</figcaption></figure>
+      </div>
+      <p class="loading" id="loading" role="status">Unfolding the district sheets…</p>
       <p id="network-message" hidden>The district index could not be loaded. Showing three sample districts.</p>
-
-      <ul class="line-legend" id="line-legend" aria-label="Rail lines"></ul>
-
+      <section id="empty" class="empty" hidden><p class="folio">Awaiting the first line</p><h2>The atlas is an open sheet.</h2><p>No districts have been added yet. The first checked district will appear here.</p></section>
+      <div id="collection" hidden>
+      <section class="chart" aria-labelledby="chart-heading">
+      <div class="chart-head"><div><p class="folio">Fig. 01 / Network diagram</p><h2 id="chart-heading">The stitched city</h2></div><p class="network-count" id="network-count"></p></div>
+      <div class="map-frame" id="city-map-frame">
+        <div class="map-stage" id="city-map" role="group" tabindex="0"
+             aria-label="Stitched city rail map" aria-describedby="city-map-description"></div>
+      </div>
+      <p class="sr-only" id="city-map-description"></p>
+      <div class="map-under"><p id="map-help">Pick two stops to trace a journey. Drag to pan.<span class="sr-only"> Focus the map and use arrow keys to pan, plus or minus to zoom.</span></p>
       <div class="map-toolbar" role="group" aria-label="Map view controls">
         <button type="button" id="zoom-in" aria-label="Zoom in">Zoom in</button>
         <button type="button" id="zoom-out" aria-label="Zoom out">Zoom out</button>
@@ -32,14 +59,12 @@
         <button type="button" id="zoom-city">Whole city</button>
       </div>
 
-      <div class="map-frame" id="city-map-frame">
-        <div class="map-stage" id="city-map" role="group" tabindex="0"
-             aria-label="Stitched city rail map" aria-describedby="city-map-description"></div>
       </div>
-      <p class="sr-only" id="city-map-description"></p>
+      <ul class="line-legend" id="line-legend" aria-label="Rail lines"></ul>
+      </section>
 
       <section class="route-planner" aria-labelledby="route-heading">
-        <h2 id="route-heading">Plan a journey</h2>
+        <p class="folio">Journey desk</p><h2 id="route-heading">Plan a journey</h2>
         <div class="route-controls">
           <label class="field">
             <span>From</span>
@@ -58,14 +83,11 @@
       </section>
 
       <section class="directory" aria-labelledby="directory-heading">
-        <h2 id="directory-heading">Built districts</h2>
+        <p class="folio">Fig. 02 / District register</p><h2 id="directory-heading">District sheets</h2>
         <ul class="district-list" id="district-list"></ul>
       </section>
 
-      <footer class="site-footer">
-        <a href="https://loopfunder.com/help-build/line-map">Add a piece with your own agent</a>
-        <a href="https://github.com/loopfunder/line-map">The code</a>
-      </footer>
+      </div>
     </section>
 
     <section class="district-view" id="district-view" aria-labelledby="district-title" hidden>
@@ -79,9 +101,11 @@
 
       <div class="district-actions">
         <button type="button" id="back">Back to the map</button>
+        <button type="button" id="copy-link">Copy link</button>
         <button type="button" id="prev-district">Previous district</button>
         <button type="button" id="next-district" class="accent-button">Next district</button>
       </div>
+      <p id="copy-status" role="status"></p>
 
       <div class="district-stage" id="district-map" role="group" tabindex="0"
            aria-label="District transit diagram" aria-describedby="district-description"></div>
@@ -91,6 +115,7 @@
       <div class="district-details">
         <section aria-labelledby="stations-heading">
           <h3 id="stations-heading">Stations</h3>
+          <p class="map-key">Match the numbers on the map to this station list.</p>
           <ul class="detail-list" id="station-list"></ul>
         </section>
         <section aria-labelledby="portals-heading">
@@ -102,5 +127,6 @@
 
     <noscript><p>Enable JavaScript to load the transit map.</p></noscript>
   </main>
+  <footer class="site-footer"><div><p class="folio">Open atlas / Contributions</p><a class="join" href="https://loopfunder.com/help-build/line-map">Add a piece with your own agent</a><p>A program checks that each district fits the map. Nobody approves it by hand.</p></div><nav aria-label="Project resources"><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-DISTRICTS">Districts · CC BY 4.0</a><a href="https://github.com/loopfunder/line-map">Source repository ↗</a></nav></footer>
 </body>
 </html>

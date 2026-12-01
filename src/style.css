@@ -1,12 +1,14 @@
 :root {
   color-scheme: light;
-  --paper: #f7f4ec;
-  --card: #fdfbf6;
-  --ink: #141414;
-  --muted: #545047;
-  --rule: rgb(20 20 20 / 20%);
-  --grid-line: rgb(20 20 20 / 8%);
-  --accent: #c82829;
+  --paper: #f5f1e5;
+  --card: #fcf9ef;
+  --ink: #193d3b;
+  --muted: #51645a;
+  --rule: #adb5a4;
+  --accent: #954527;
+  --tint: #e7e9d9;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
   --gutter: clamp(0.85rem, 4vw, 2.5rem);
   font-family: system-ui, -apple-system, sans-serif;
   color: var(--ink);
@@ -36,36 +38,45 @@ a {
   outline-offset: 3px;
 }
 
-.site-header,
-main {
+main, .masthead, .site-footer {
   max-width: 76rem;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-.site-header {
-  padding-top: clamp(1.25rem, 5vw, 3.25rem);
-}
-
-.site-header h1 {
-  width: fit-content;
-  margin: 0;
-  font-size: clamp(2.4rem, 7.5vw, 4.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-}
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.1rem; }
+.imprint { display: inline-flex; align-items: center; gap: .65rem; font: bold 1.12rem var(--serif); text-decoration: none; }
+.seal { display: grid; place-items: center; background: var(--ink); color: var(--paper); border-radius: 50%; width: 2rem; height: 2rem; font: 1.85rem/1 var(--serif); }
+.edition, .folio, figcaption, #featured-meta, .card-kicker, .district-kicker { font: 600 .7rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .095em; }
+.edition { color: var(--muted); }
+.edition b { color: var(--accent); margin-inline: .35rem; }
+.folio { margin: 0 0 .45rem; color: var(--accent); }
+.folio i, figcaption i { display: inline-block; width: 1.6rem; height: 1px; margin: 0 .35rem; vertical-align: middle; background: currentColor; }
+.skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.skip:focus { position: absolute; z-index: 2; padding: .85rem; background: var(--card); }
+.cover { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(1rem, 4vw, 4rem); padding: clamp(1.25rem, 3vw, 2.6rem) 0; border-top: 3px double var(--ink); }
+.cover h1 { margin: .2rem 0 .6rem -.055em; font: normal clamp(4.2rem, 8.2vw, 7.8rem)/.96 var(--serif); letter-spacing: -.075em; }
+.cover h1 span { color: var(--accent); }
+.plate { margin: 0; position: relative; padding: 5px; border: 1px solid var(--rule); }
+.plate img { display: block; width: 100%; height: clamp(13rem, 20vw, 18rem); object-fit: cover; object-position: center 54%; }
+.plate figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: .3rem .6rem; color: #f9f3df; background: #193d3b; }
+.featured { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.inspect { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: .65rem 1rem; color: var(--paper); background: var(--ink); text-decoration: none; font-weight: 650; }
+.inspect::after { content: '→'; }
+.inspect:hover { background: var(--accent); }
+#featured-meta { color: var(--muted); font-size: .63rem; }
 
 .intro {
-  max-width: 60ch;
+  max-width: 43ch;
   margin: 0.85rem 0 1.4rem;
-  font-size: clamp(0.98rem, 2.1vw, 1.15rem);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
 }
 
 .network-count {
   margin: 0;
   padding-block: 0.7rem;
-  border-top: 2px solid var(--ink);
-  font-weight: 650;
+  color: var(--muted);
+  font: .8rem/1.6 var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -107,14 +118,14 @@ main {
 
 .map-frame {
   border: 1px solid var(--ink);
-  background: var(--card);
+  background-color: #e9eadc;
   overflow: hidden;
 }
 
 .map-stage {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  min-height: 16rem;
+  aspect-ratio: 3.25;
+  min-height: 10rem;
   max-height: 70svh;
   display: grid;
   place-items: stretch;
@@ -276,11 +287,11 @@ select {
 
 .preview {
   display: grid;
-  aspect-ratio: 1;
+  height: clamp(8rem, 14vw, 12rem);
   padding: 0.65rem;
   place-items: center;
   border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  background-color: #e9eadc;
 }
 
 .card-summary {
@@ -471,13 +482,84 @@ button:hover {
   white-space: nowrap;
 }
 
-@media (max-width: 40rem) {
-  .map-stage {
-    aspect-ratio: 4 / 3;
-  }
+.map-frame, .preview, .district-stage { background-color: #e9eadc; background-image: linear-gradient(90deg,#a2b4a344 1px,transparent 1px),linear-gradient(#a2b4a344 1px,transparent 1px); background-size: 18px 18px; }
+.chart { border-block: 1px solid var(--ink); padding: 1.3rem 0 .25rem; }
+.chart-head, .map-under { display: flex; justify-content: space-between; gap: .5rem 1.5rem; align-items: center; flex-wrap: wrap; }
+.chart-head { align-items: end; margin-bottom: 1rem; }
+.chart h2, .directory h2, .route-planner h2, .empty h2, .district-details h3 { margin: 0; font: normal clamp(1.85rem, 3.2vw, 3.25rem)/1.1 var(--serif); letter-spacing: -.045em; }
+.map-under { padding: .65rem 0; }
+#map-help { margin: 0; color: var(--muted); font-size: .88rem; }
+.map-toolbar { margin: 0; }
+button, select { border-color: var(--rule); border-radius: 3px; }
+button:hover { border-color: var(--ink); box-shadow: none; }
+.map-stage:focus-visible { outline-offset: -4px; outline-color: #193d3b; }
+.map-station-node:focus-visible circle, .map-station-node:focus-visible rect { stroke: #193d3b; }
+.line-legend { padding-top: .6rem; border-top: 1px dotted var(--rule); font-size: .8rem; }
+.route-planner { margin-block: 1.5rem; padding: clamp(1rem, 2.5vw, 2rem); background: var(--tint); }
+.route-planner h2, .directory h2 { margin-bottom: 1.1rem; }
+.route-controls { grid-template-columns: 1fr 1fr auto; }
+.route-result:empty { margin: 0; }
+.directory { margin-block: clamp(2rem, 4vw, 3.5rem); }
+.card-title { font: normal 1.65rem/1.15 var(--serif); letter-spacing: -.035em; }
+.district-card:hover { border-color: var(--ink); }
+.card-summary { padding: 1rem 1rem .5rem; }
+.card-author { padding: .2rem 1rem 1rem; }
+.preview { position: relative; }
+.preview::after { content: '↗'; position: absolute; bottom: .5rem; right: .65rem; color: #193d3b; }
+.site-footer { justify-content: space-between; border-top: 0; position: relative; padding-block: 1.55rem 2rem; }
+.site-footer::before { content: ''; position: absolute; inset: 0 var(--gutter) auto; border-top: 3px double var(--ink); }
+.site-footer p:not(.folio) { margin: .5rem 0; color: var(--muted); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; }
+.join { font: normal 1.4rem var(--serif); }
+.loading, .empty, #network-message { border: 1px dashed var(--rule); padding: 1.2rem; background: var(--tint); }
+.loading::before { content: '●'; color: var(--accent); margin-right: .6rem; animation: signal 1.3s ease-in-out infinite alternate; }
+@keyframes signal { to { opacity: .35; } }
+.district-view { border-top: 3px double var(--ink); margin-top: 0; }
+.district-header h2 { font: normal clamp(2.5rem, 6vw, 5rem)/1.05 var(--serif); letter-spacing: -.055em; }
+.district-kicker { color: var(--accent); }
+.district-details h3 { padding-bottom: .5rem; font-size: 1.65rem; }
+.map-key { color: var(--muted); font-size: .9rem; }
+.station-number { margin-right: .55rem; color: var(--accent); font: 600 .82rem var(--mono); }
+.map-stage .map-station-node text { opacity: 0; pointer-events: none; }
+.map-stage .map-station-node:is(:hover,:focus) text { opacity: 1; }
+.district-header, .district-actions { text-align: left; justify-content: start; }
+.district-header h2, .district-note, .district-actions { margin-inline: 0; }
+.district-stage { width: min(100%, 31rem); }
+#copy-status { margin: 0 0 1rem; font-size: .88rem; }
+#copy-status:empty { margin: 0; }
+#copy-status input { max-width: 100%; font: inherit; }
+.line-pill { background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-left: .5rem solid var(--line-color); }
+@media (min-width: 48rem) {
+  .district-view { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; grid-template-rows: auto auto 1fr auto; }
+  .district-header { grid-column: 1; padding-top: 2rem; }
+  .district-actions, #copy-status { grid-column: 1; align-self: start; }
+  .district-stage { grid-column: 2; grid-row: 1 / 4; }
+  .district-details { grid-column: 1 / -1; }
+}
+@media (max-width: 42rem) {
+  .masthead { padding-block: .7rem; }
+  .edition { font-size: .58rem; }
+  .edition span { display: none; }
+  .edition, .imprint { white-space: nowrap; }
+  .cover { grid-template-columns: 1fr; gap: 1rem; }
+  .cover h1 { font-size: 4.25rem; }
+  .intro { margin: .6rem 0 .9rem; }
+  .plate img { height: 7.5rem; }
+  .plate figcaption { bottom: .6rem; left: .6rem; font-size: .56rem; }
+  .map-stage { aspect-ratio: 2.4; min-height: 0; }
+  .chart-head { display: block; margin-bottom: .6rem; }
+  .network-count { padding: .35rem 0 0; font-size: .7rem; }
+  .map-toolbar { gap: .35rem; }
+  .map-toolbar button { font-size: .8rem; padding-inline: .65rem; }
+  .route-controls { grid-template-columns: 1fr; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --paper: #172c2c; --card: #203736; --ink: #ecebd7; --muted: #bfcbba; --rule: #65786c; --accent: #ffc198; --tint: #27403a; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .loading::before { animation: none; }
   * {
     scroll-behavior: auto !important;
   }
