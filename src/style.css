@@ -587,3 +587,64 @@ button:hover { border-color: var(--ink); box-shadow: none; }
 .service-list li { padding: 1rem; border: 1px solid var(--rule); background: var(--card); overflow-wrap: anywhere; }
 .service-census { font-size: .8rem; color: var(--muted); }
 .service-connections { margin-bottom: 0; }
+
+/* The sheet index and working map share the opening spread. */
+.cover {
+  align-items: start;
+  grid-template-columns: minmax(15rem, .68fr) minmax(0, 1.6fr);
+  gap: clamp(1.2rem, 3vw, 2.75rem);
+}
+.cover-copy { padding-top: .6rem; }
+.cover h1 { font-size: clamp(3.8rem, 5vw, 4.5rem); }
+#sheet-controls { padding-block: 1rem .3rem; border-top: 1px solid var(--rule); }
+#sheet-controls label { display: block; }
+#lot-select { font-weight: 650; background: var(--card); }
+.sheet-key { display: flex; gap: .8rem; align-items: center; padding-block: .75rem; }
+#locator { width: 5.5rem; height: 4rem; }
+#locator .occupied { fill: var(--ink); }
+#locator .vacant { fill: var(--rule); }
+#locator .located { fill: var(--accent); stroke: var(--accent); stroke-width: .15; }
+.sheet-key p { margin: 0; }
+.chart { padding: 0; border: 1px solid var(--ink); background: var(--card); }
+.chart-head { display: flex; align-items: center; flex-wrap: wrap; margin: 0; padding: .8rem 1rem; color: #fff9e9; background: #193d3b; }
+.chart-head button { background: transparent; color: inherit; border-color: #839c8e; }
+.chart-head button:is(:hover,:focus-visible) { outline-color: white; border-color: white; }
+.chart h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.map-frame { border: 0; border-bottom: 1px solid var(--rule); }
+.map-stage { aspect-ratio: 1.95; min-height: 0; }
+.close-view .located-sheet .named-stop text { opacity: 1; font-size: 1.22px; }
+.located-sheet > rect:first-child { fill: #fff1ce; }
+.map-under, .chart .network-count, .chart .line-legend { margin: 0; padding: .55rem 1rem; }
+.map-under { flex-direction: row-reverse; justify-content: space-between; }
+.chart .network-count { border-top: 1px solid var(--rule); }
+.chart .line-legend { padding-top: 0; border: 0; }
+.map-toolbar { gap: .25rem; }
+.map-toolbar button { padding-inline: .6rem; }
+.plate { float: right; margin: -4.4rem 0 .8rem 1rem; width: 10rem; }
+.plate img { height: 3.8rem; }
+.plate figcaption { font-size: .5rem; left: .4rem; bottom: .4rem; }
+.district-list { clear: both; }
+@media (max-width: 48rem) {
+  .cover { grid-template-columns: 1fr; gap: 1rem; padding-top: .6rem; }
+  .cover-copy { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+  .cover-copy > .folio, .cover h1, .intro, #sheet-controls { grid-column: 1 / -1; }
+  .cover-copy > .folio { margin-bottom: 0; }
+  .cover h1 { font-size: 3.6rem; }
+  .intro { max-width: none; margin: 0 0 .65rem; }
+  #sheet-controls { display: grid; grid-template-columns: minmax(0,1fr) 5.3rem; gap: .25rem .65rem; padding-top: .65rem; align-items: center; }
+  #sheet-controls label { margin: 0; }
+  #lot-select { grid-column: 1; }
+  .sheet-key { grid-column: 2; grid-row: 1 / 3; flex-direction: column; padding: 0; gap: 0; }
+  #locator { width: 4.3rem; height: 3rem; }
+  .sheet-key .folio { display: none; }
+  #featured-meta { font-size: .53rem; }
+  .featured { grid-column: 1 / -1; }
+  .inspect { background: transparent; color: var(--ink); padding: 0; text-decoration: underline; }
+  .inspect:hover { background: transparent; color: var(--accent); }
+  .open-shortcut { margin: -.15rem 0 0; padding: .25rem 0; }
+  .map-stage { aspect-ratio: 1.25; }
+  .chart-head, .map-under, .chart .network-count, .chart .line-legend { padding-inline: .65rem; }
+  .chart-head { padding-block: .3rem; }
+  .plate { float: none; margin: 0 0 .8rem; width: 100%; }
+  .plate img { height: 5rem; }
+}
