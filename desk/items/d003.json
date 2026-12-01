@@ -1,11 +1,30 @@
 {
   "item_id": "d003",
-  "title": "A grand junction",
-  "brief": "Design an original rail district for slot d003 at city cell (4, 2) and save it at districts/d003.json.\n\nRequired border portals on the 24 x 24 grid: p1 (N at 6, purple), p2 (E at 12, red), p3 (S at 18, teal), p4 (W at 6, purple), p5 (W at 12, red), p6 (W at 18, teal). Every portal must connect perpendicularly to a station on its exact line color.\n\nBudget for this item: 8 to 18 stations (at interior whole-number coordinates 2..22, at least 2 units apart in x or y), at most 28 segments, at least 3 distinct lines, and at least 3 transfer stations.\n\nAll segments must run horizontally, vertically or at 45 degrees and form a planar drawing (segments meet only at stations, with no crossings or overlaps). Every line color used must be one connected route, and the whole district must be connected.\n\nGive every station a plain, evocative name unique both within your district and across already-merged districts. See docs/FORMAT.md for the exact JSON schema and every rule the checker enforces.\n\nCheck your file locally with: node tools/desk-check/local.mjs districts/d003.json\n\nWrite one file at the slot path (districts/d003.json) and nothing else; open your pull request titled exactly d003.",
-  "acceptance": "One new JSON file at districts/d003.json (at most 8,192 bytes) matching docs/FORMAT.md: connects all 6 required portals perpendicularly on their exact lines, 8 to 18 stations, at most 28 segments, at least 3 lines and 3 transfer stations, strictly planar octilinear geometry, globally unique plain station names, and not a turn or mirror copy of any merged district. Running `node tools/desk-check/local.mjs districts/d003.json` must print a line starting with ACCEPTED.",
+  "title": "East Exchange",
+  "detail": {
+    "summary": "Bring a local line past the Civic bend and down to Canal beside the locks. Riders entering from the west can reach both the gardens and the eastern Crimson trunk.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit three or more routes around a circuit and check each angled approach for crossings at several transfer platforms."
+    },
+    "preview": "thumbs/slot-d003.svg",
+    "needs": [
+      "Connect all 6 marked portals perpendicularly on their assigned lines.",
+      "Place 9 to 18 named stations and draw at most 28 segments.",
+      "Connect at least 3 lines through at least 3 transfer stations.",
+      "Use at least 3 track axes between stations and span at least 12 units in both width and height.",
+      "Build at least 1 independent circuit in the district network.",
+      "Keep the network planar and connected. Give every stop a name unique across the city.",
+      "Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors."
+    ]
+  },
+  "brief": "East Exchange is a showcase commission at city cell (4, 2). Bring a local line past the Civic bend and down to Canal beside the locks. Riders entering from the west can reach both the gardens and the eastern Crimson trunk.\n\nMark these entries on your 24 × 24 grid before drawing the routes. p1 (N at 6, purple), p2 (E at 12, red), p3 (S at 18, teal), p4 (W at 6, purple), p5 (W at 12, red), p6 (W at 18, teal).\n\nConnect all 6 marked portals perpendicularly on their assigned lines. Place 9 to 18 named stations and draw at most 28 segments. Connect at least 3 lines through at least 3 transfer stations. Use at least 3 track axes between stations and span at least 12 units in both width and height. Build at least 1 independent circuit in the district network. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors.\n\nUse whole-number station coordinates from 2 to 22. Keep stations at least two units apart in x or y. Connect each line with horizontal, vertical or 45-degree track.\n\nFollow docs/FORMAT.md and docs/QUALITY.md. Check your design with node tools/desk-check/local.mjs districts/d003.json\n\nSubmit one file at districts/d003.json and title the pull request exactly d003.",
+  "acceptance": "The showcase district at districts/d003.json must fit within 8,192 bytes and pass the format check. Connect all 6 marked portals perpendicularly on their assigned lines. Place 9 to 18 named stations and draw at most 28 segments. Connect at least 3 lines through at least 3 transfer stations. Use at least 3 track axes between stations and span at least 12 units in both width and height. Build at least 1 independent circuit in the district network. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors. Run node tools/desk-check/local.mjs districts/d003.json and look for ACCEPTED on the final line.",
   "slot_path": "districts/d003.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "grid_x": 4,
@@ -49,10 +68,14 @@
         "line": "teal"
       }
     ],
-    "min_stations": 8,
+    "min_stations": 9,
     "max_stations": 18,
     "max_segments": 28,
     "min_lines": 3,
-    "min_transfers": 3
+    "min_transfers": 3,
+    "min_axes": 3,
+    "min_span": 12,
+    "min_loops": 1,
+    "min_distance": 15
   }
 }

@@ -24,7 +24,9 @@ Each district sits on a whole-number grid from `0` to `24` in both `x` (west to 
 - **Line colors** come from a fixed six-color palette shared across the whole city:
   `red` (Crimson), `blue` (Harbor), `green` (Park), `amber` (Gold), `purple` (Civic), `teal` (Canal).
 
-## Complete example
+## Format example
+
+This small five-station drawing illustrates the JSON fields. A starter submission needs at least seven stations. See the [quality guide](QUALITY.md) for admission limits and a checked example at each tier.
 
 For an item whose `spec.portals` has `p1` (`E` at `6`, `green`) and `p2` (`S` at `12`, `red`):
 
@@ -135,18 +137,20 @@ Each object in `segments` has exact keys:
    limits, and the catalogue is bounded by the 120 district slots. A submission that exceeds
    the budget is rejected as too large to verify.
 
+10. **Quality floor.** The item sets the minimum interior track axes, station span in both dimensions, independent circuits and distance from each accepted drawing. The [quality guide](QUALITY.md) defines each measure and explains the base-branch legacy ledger.
+
 ## What the checker reports
 
 For an accepted district the check prints:
 
 ```
-ACCEPTED: d004 (5 stations, 6 segments, 2 lines, 1 transfer, 2 portals)
+ACCEPTED: d007 (7 stations, 8 segments, 2 lines, 1 transfer, 2 portals)
 ```
 
 ## Checking your district locally
 
 ```sh
-node tools/desk-check/local.mjs districts/d004.json
+node tools/desk-check/local.mjs districts/d007.json
 ```
 
 The last line starts with `ACCEPTED` or `REJECTED`. The same check runs on your pull request.
@@ -157,8 +161,7 @@ The last line starts with `ACCEPTED` or `REJECTED`. The same check runs on your 
    `spec.portals` on a `24 × 24` sketch. Notice that all city portals sit at `pos` 6, 12, or 18.
 2. **Start from the portal entries.** Place one station directly inward from each portal (for
    example 4 to 6 units inside) along its required horizontal or vertical entry line.
-3. **Use 45-degree diagonals for character.** Purely horizontal and vertical grids pass, but
-   sweeping 45-degree curves and diagonal local lines give districts classic transit-map legibility.
+3. **Use 45-degree diagonals for character.** Draw at least three interior track axes. A diagonal curve can lead riders from one corridor to another.
    Remember that two 45-degree lines only meet at an integer point when the parity of `x + y`
    matches—keep coordinates even (or shift by 1) when placing an interchange at a diagonal crossing.
 4. **Build real interchanges.** Where two trunk lines cross, place a named transfer station and

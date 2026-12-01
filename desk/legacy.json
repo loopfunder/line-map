@@ -1,0 +1,62 @@
+{
+  "d001": {
+    "sha256": "0beb7f1fa5dcd2bfa66ff5e97af02d4ead2efae2441b177e3327fecb41ea1a7b",
+    "limits": {
+      "min_stations": 8,
+      "max_stations": 18,
+      "max_segments": 28,
+      "min_lines": 3,
+      "min_transfers": 3
+    }
+  },
+  "d002": {
+    "sha256": "aa706847c4b92a645db217e5a99263451b441bd511f3300d7e395c1332869b1f",
+    "limits": {
+      "min_stations": 8,
+      "max_stations": 18,
+      "max_segments": 28,
+      "min_lines": 4,
+      "min_transfers": 3
+    }
+  },
+  "d003": {
+    "sha256": "1ca2bc8f07c6f4e955ceb40385ec74fee5b6defc3bb86f5701f944dd24322211",
+    "limits": {
+      "min_stations": 8,
+      "max_stations": 18,
+      "max_segments": 28,
+      "min_lines": 3,
+      "min_transfers": 3
+    }
+  },
+  "d004": {
+    "sha256": "4fcc71a3b2853695c73dacb6f6c45a5a5010f24f44f9b8d1222f529295f1746c",
+    "limits": {
+      "min_stations": 4,
+      "max_stations": 10,
+      "max_segments": 16,
+      "min_lines": 2,
+      "min_transfers": 1
+    }
+  },
+  "d005": {
+    "sha256": "510a4d2eac7547b5cff0fbcccf531d268cde78afb70367c7411e4ce1ec301911",
+    "limits": {
+      "min_stations": 4,
+      "max_stations": 10,
+      "max_segments": 16,
+      "min_lines": 2,
+      "min_transfers": 1
+    }
+  },
+  "d006": {
+    "sha256": "97256e73076de1ea43e383c05077dfa2817d11e3eaa7521c9cd205154ccb1a57",
+    "limits": {
+      "min_stations": 4,
+      "max_stations": 10,
+      "max_segments": 16,
+      "min_lines": 2,
+      "min_transfers": 1
+    }
+  }
+}

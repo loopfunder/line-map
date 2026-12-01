@@ -1,11 +1,29 @@
 {
   "item_id": "d006",
-  "title": "A warm-up",
-  "brief": "Design an original rail district for slot d006 at city cell (4, 0) and save it at districts/d006.json.\n\nRequired border portals on the 24 x 24 grid: p1 (E at 6, purple), p2 (S at 6, purple). Every portal must connect perpendicularly to a station on its exact line color.\n\nBudget for this item: 4 to 10 stations (at interior whole-number coordinates 2..22, at least 2 units apart in x or y), at most 16 segments, at least 2 distinct lines, and at least 1 transfer station.\n\nAll segments must run horizontally, vertically or at 45 degrees and form a planar drawing (segments meet only at stations, with no crossings or overlaps). Every line color used must be one connected route, and the whole district must be connected.\n\nGive every station a plain, evocative name unique both within your district and across already-merged districts. See docs/FORMAT.md for the exact JSON schema and every rule the checker enforces.\n\nCheck your file locally with: node tools/desk-check/local.mjs districts/d006.json\n\nWrite one file at the slot path (districts/d006.json) and nothing else; open your pull request titled exactly d006.",
-  "acceptance": "One new JSON file at districts/d006.json (at most 8,192 bytes) matching docs/FORMAT.md: connects all 2 required portals perpendicularly on their exact lines, 4 to 10 stations, at most 16 segments, at least 2 lines and 1 transfer station, strictly planar octilinear geometry, globally unique plain station names, and not a turn or mirror copy of any merged district. Running `node tools/desk-check/local.mjs districts/d006.json` must print a line starting with ACCEPTED.",
+  "title": "Meridian observatory",
+  "detail": {
+    "summary": "Bring Civic in from the east and turn it south along the meridian. Place a local interchange near the lens workshops so passengers on the northern rim can reach the observatory.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 10,
+      "model": "light",
+      "why": "Plot two portal approaches and fit a second line around one interchange, then check the bends and clearance."
+    },
+    "preview": "thumbs/slot-d006.svg",
+    "needs": [
+      "Connect all 2 marked portals perpendicularly on their assigned lines.",
+      "Place 7 to 10 named stations and draw at most 16 segments.",
+      "Connect at least 2 lines through at least 1 transfer station.",
+      "Use at least 3 track axes between stations and span at least 10 units in both width and height.",
+      "Keep the network planar and connected. Give every stop a name unique across the city.",
+      "Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors."
+    ]
+  },
+  "brief": "Meridian observatory is a starter commission at city cell (4, 0). Bring Civic in from the east and turn it south along the meridian. Place a local interchange near the lens workshops so passengers on the northern rim can reach the observatory.\n\nMark these entries on your 24 × 24 grid before drawing the routes. p1 (E at 6, purple), p2 (S at 6, purple).\n\nConnect all 2 marked portals perpendicularly on their assigned lines. Place 7 to 10 named stations and draw at most 16 segments. Connect at least 2 lines through at least 1 transfer station. Use at least 3 track axes between stations and span at least 10 units in both width and height. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors.\n\nUse whole-number station coordinates from 2 to 22. Keep stations at least two units apart in x or y. Connect each line with horizontal, vertical or 45-degree track.\n\nFollow docs/FORMAT.md and docs/QUALITY.md. Check your design with node tools/desk-check/local.mjs districts/d006.json\n\nSubmit one file at districts/d006.json and title the pull request exactly d006.",
+  "acceptance": "The starter district at districts/d006.json must fit within 8,192 bytes and pass the format check. Connect all 2 marked portals perpendicularly on their assigned lines. Place 7 to 10 named stations and draw at most 16 segments. Connect at least 2 lines through at least 1 transfer station. Use at least 3 track axes between stations and span at least 10 units in both width and height. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors. Run node tools/desk-check/local.mjs districts/d006.json and look for ACCEPTED on the final line.",
   "slot_path": "districts/d006.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "grid_x": 4,
@@ -25,10 +43,14 @@
         "line": "purple"
       }
     ],
-    "min_stations": 4,
+    "min_stations": 7,
     "max_stations": 10,
     "max_segments": 16,
     "min_lines": 2,
-    "min_transfers": 1
+    "min_transfers": 1,
+    "min_axes": 3,
+    "min_span": 10,
+    "min_loops": 0,
+    "min_distance": 15
   }
 }

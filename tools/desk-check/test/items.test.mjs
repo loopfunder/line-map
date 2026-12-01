@@ -7,10 +7,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isSafePath, ITEM_ID_RE } from '../lib/common.mjs';
+import { buildAllItems } from '../make-items.mjs';
 import { validateSpec } from '../district.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec'].sort();
+const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec', 'detail'].sort();
 
 const project = loadProject(join(ROOT, 'desk', 'project.json'));
 const words = JSON.parse(readFileSync(join(ROOT, 'desk', 'words.json'), 'utf8'));
@@ -36,6 +37,11 @@ test('desk/words.json matches the required schema and character limits', () => {
   }
   assert.match(words.site_label, /^[A-Za-z0-9 -]{1,40}$/, 'site_label');
   assert.ok(typeof words.summary === 'string' && words.summary.length >= 20 && words.summary.length <= 300);
+});
+
+test('generator reproduces every published commission and each summary describes a different district', () => {
+  assert.deepEqual(buildAllItems(), items.map(({ item }) => item));
+  assert.equal(new Set(items.map(({ item }) => item.detail.summary)).size, items.length);
 });
 
 test('there are all 33 item files (d001 to d033)', () => {
@@ -66,23 +72,34 @@ for (const { file, item } of items) {
       assert.ok(items.some((o) => o.item.item_id === dep), `unknown dependency ${dep}`);
       assert.notEqual(dep, item.item_id);
     }
+    const { detail } = item;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.ok(['starter', 'standard', 'showcase'].includes(detail.tier));
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.equal(detail.preview, `thumbs/slot-${item.item_id}.svg`);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length >= 1 && detail.effort.why.length <= 200);
+    assert.ok(Array.isArray(detail.needs) && detail.needs.length >= 1 && detail.needs.length <= 8);
+    for (const line of detail.needs) assert.ok(line.length >= 1 && line.length <= 120 && !/[\r\n]/.test(line));
     assert.equal(validateSpec(item.spec), null, `invalid spec in ${file}`);
   });
 }
 
-test('tier specs for d004 to d033 match the three-tier schedule (10 at 10, 10 at 20, 10 at 30)', () => {
+test('tier specs for d004 to d033 match the three-tier schedule (10 at each tier)', () => {
   const byId = new Map(items.map((i) => [i.item.item_id, i.item]));
   const tiers = [
-    [4, 13, 'A warm-up', 10, 4, 10, 16, 1],
-    [14, 23, 'A busy interchange', 20, 6, 14, 22, 2],
-    [24, 33, 'A grand junction', 30, 8, 18, 28, 3],
+    [4, 13, 'starter', 1, 7, 10, 16, 1],
+    [14, 23, 'standard', 3, 8, 14, 22, 2],
+    [24, 33, 'showcase', 6, 9, 18, 28, 3],
   ];
-  for (const [start, end, title, points, minSt, maxSt, maxSeg, minTr] of tiers) {
+  for (const [start, end, tier, points, minSt, maxSt, maxSeg, minTr] of tiers) {
     for (let n = start; n <= end; n++) {
       const id = `d${String(n).padStart(3, '0')}`;
       const item = byId.get(id);
       assert.ok(item, `missing ${id}`);
-      assert.equal(item.title, title, id);
+      assert.equal(item.detail.tier, tier, id);
       assert.equal(item.points, points, id);
       assert.equal(item.check_kind, 'auto', id);
       assert.deepEqual(item.depends_on, [], id);

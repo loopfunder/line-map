@@ -19,7 +19,7 @@ export async function buildRegistry({ root, project, config, check, build }) {
     if (isProtected(project, path) || !matchSlot(project, path)) throw new Error(`unexpected catalogue entry ${path}`);
     try {
       const submission = readLocalSlot(root, join(root, path), project);
-      requireAccepted(await check(submission), config.stage, submission.itemId);
+      requireAccepted(await check({ ...submission, published: true }), config.stage, submission.itemId);
     } catch (error) {
       throw new Error(`${path}: ${error.message}`);
     }

@@ -1,11 +1,30 @@
 {
   "item_id": "d015",
-  "title": "A busy interchange",
-  "brief": "Design an original rail district for slot d015 at city cell (2, 0) and save it at districts/d015.json.\n\nRequired border portals on the 24 x 24 grid: p1 (E at 12, blue), p2 (S at 18, teal), p3 (W at 12, blue). Every portal must connect perpendicularly to a station on its exact line color.\n\nBudget for this item: 6 to 14 stations (at interior whole-number coordinates 2..22, at least 2 units apart in x or y), at most 22 segments, at least 2 distinct lines, and at least 2 transfer stations.\n\nAll segments must run horizontally, vertically or at 45 degrees and form a planar drawing (segments meet only at stations, with no crossings or overlaps). Every line color used must be one connected route, and the whole district must be connected.\n\nGive every station a plain, evocative name unique both within your district and across already-merged districts. See docs/FORMAT.md for the exact JSON schema and every rule the checker enforces.\n\nCheck your file locally with: node tools/desk-check/local.mjs districts/d015.json\n\nWrite one file at the slot path (districts/d015.json) and nothing else; open your pull request titled exactly d015.",
-  "acceptance": "One new JSON file at districts/d015.json (at most 8,192 bytes) matching docs/FORMAT.md: connects all 3 required portals perpendicularly on their exact lines, 6 to 14 stations, at most 22 segments, at least 2 lines and 2 transfer stations, strictly planar octilinear geometry, globally unique plain station names, and not a turn or mirror copy of any merged district. Running `node tools/desk-check/local.mjs districts/d015.json` must print a line starting with ACCEPTED.",
+  "title": "Northern aqueduct",
+  "detail": {
+    "summary": "Thread Harbor across the northern aqueduct with Canal arriving from the south. Form a circuit around its settling basin so Canal passengers can join the eastbound or westbound corridor.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 20,
+      "model": "standard",
+      "why": "Plan an alternate path between interchanges, then revise its angles to keep the circuit clear of through traffic."
+    },
+    "preview": "thumbs/slot-d015.svg",
+    "needs": [
+      "Connect all 3 marked portals perpendicularly on their assigned lines.",
+      "Place 8 to 14 named stations and draw at most 22 segments.",
+      "Connect at least 2 lines through at least 2 transfer stations.",
+      "Use at least 3 track axes between stations and span at least 12 units in both width and height.",
+      "Build at least 1 independent circuit in the district network.",
+      "Keep the network planar and connected. Give every stop a name unique across the city.",
+      "Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors."
+    ]
+  },
+  "brief": "Northern aqueduct is a standard commission at city cell (2, 0). Thread Harbor across the northern aqueduct with Canal arriving from the south. Form a circuit around its settling basin so Canal passengers can join the eastbound or westbound corridor.\n\nMark these entries on your 24 × 24 grid before drawing the routes. p1 (E at 12, blue), p2 (S at 18, teal), p3 (W at 12, blue).\n\nConnect all 3 marked portals perpendicularly on their assigned lines. Place 8 to 14 named stations and draw at most 22 segments. Connect at least 2 lines through at least 2 transfer stations. Use at least 3 track axes between stations and span at least 12 units in both width and height. Build at least 1 independent circuit in the district network. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors.\n\nUse whole-number station coordinates from 2 to 22. Keep stations at least two units apart in x or y. Connect each line with horizontal, vertical or 45-degree track.\n\nFollow docs/FORMAT.md and docs/QUALITY.md. Check your design with node tools/desk-check/local.mjs districts/d015.json\n\nSubmit one file at districts/d015.json and title the pull request exactly d015.",
+  "acceptance": "The standard district at districts/d015.json must fit within 8,192 bytes and pass the format check. Connect all 3 marked portals perpendicularly on their assigned lines. Place 8 to 14 named stations and draw at most 22 segments. Connect at least 2 lines through at least 2 transfer stations. Use at least 3 track axes between stations and span at least 12 units in both width and height. Build at least 1 independent circuit in the district network. Keep the network planar and connected. Give every stop a name unique across the city. Keep at least 15% drawing distance from every accepted district and Harbor Point, including turns and mirrors. Run node tools/desk-check/local.mjs districts/d015.json and look for ACCEPTED on the final line.",
   "slot_path": "districts/d015.json",
   "check_kind": "auto",
-  "points": 20,
+  "points": 3,
   "depends_on": [],
   "spec": {
     "grid_x": 2,
@@ -31,10 +50,14 @@
         "line": "blue"
       }
     ],
-    "min_stations": 6,
+    "min_stations": 8,
     "max_stations": 14,
     "max_segments": 22,
     "min_lines": 2,
-    "min_transfers": 2
+    "min_transfers": 2,
+    "min_axes": 3,
+    "min_span": 12,
+    "min_loops": 1,
+    "min_distance": 15
   }
 }

@@ -1,0 +1,91 @@
+{
+  "id": "d007",
+  "title": "Kite Wharf",
+  "author_note": "Change at Windlass for the sheltered sail loft and the open kite field.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "Sailmakers Gate",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "id": "s2",
+      "name": "Windlass",
+      "x": 10,
+      "y": 12
+    },
+    {
+      "id": "s3",
+      "name": "Lower Winch",
+      "x": 10,
+      "y": 16
+    },
+    {
+      "id": "s4",
+      "name": "Tow Steps",
+      "x": 6,
+      "y": 20
+    },
+    {
+      "id": "s5",
+      "name": "Spinnaker Loft",
+      "x": 16,
+      "y": 6
+    },
+    {
+      "id": "s6",
+      "name": "Kite Field",
+      "x": 20,
+      "y": 6
+    },
+    {
+      "id": "s7",
+      "name": "Ballast Garden",
+      "x": 16,
+      "y": 18
+    }
+  ],
+  "segments": [
+    {
+      "line": "purple",
+      "from": "p2",
+      "to": "s1"
+    },
+    {
+      "line": "purple",
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "line": "purple",
+      "from": "s2",
+      "to": "s3"
+    },
+    {
+      "line": "purple",
+      "from": "s3",
+      "to": "s4"
+    },
+    {
+      "line": "purple",
+      "from": "s4",
+      "to": "p1"
+    },
+    {
+      "line": "amber",
+      "from": "s7",
+      "to": "s2"
+    },
+    {
+      "line": "amber",
+      "from": "s2",
+      "to": "s5"
+    },
+    {
+      "line": "amber",
+      "from": "s5",
+      "to": "s6"
+    }
+  ]
+}

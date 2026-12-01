@@ -11,6 +11,8 @@
 // Both are fixed base paths written in the workflow, never values from the PR.
 import { closeSync, constants, fstatSync, openSync, readFileSync, readdirSync, readSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { trackProfile, trackDistance, comparisonSteps } from './lib/track-profile.mjs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { parseStrictJson } from './lib/strict-json.mjs';
@@ -47,6 +49,13 @@ const TOP_KEYS = new Set(['id', 'title', 'author_note', 'stations', 'segments'])
 const STATION_KEYS = new Set(['id', 'name', 'x', 'y']);
 const SEGMENT_KEYS = new Set(['from', 'to', 'line']);
 const SPEC_KEYS = ['grid_x', 'grid_y', 'grid_size', 'portals', 'min_stations', 'max_stations', 'max_segments', 'min_lines', 'min_transfers'];
+const QUALITY_LIMITS = { min_axes: [1, 4], min_span: [1, 20], min_loops: [0, 48], min_distance: [1, 100] };
+// Reserve the interior strokes of the worked Harbor Point format example.
+const exampleStations = [[12,18], [12,12], [6,6], [12,6], [18,6]]
+  .map(([x,y], i) => ({ id: i + 1, x, y }));
+const formatExample = trackProfile(exampleStations, [
+  { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 5, to: 4 }, { from: 4, to: 2 },
+]);
 const PORTAL_KEYS = ['id', 'side', 'pos', 'line'];
 
 const ID_RE = /^d(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)$/;
@@ -113,8 +122,15 @@ function readDistrictFile(path) {
 export function validateSpec(spec) {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return 'missing or invalid item spec';
   const keys = Object.keys(spec);
-  if (keys.length !== SPEC_KEYS.length || !SPEC_KEYS.every((k) => Object.hasOwn(spec, k))) {
-    return `item spec must have exact keys ${SPEC_KEYS.join(', ')}`;
+  const quality = Object.keys(QUALITY_LIMITS).some(k => Object.hasOwn(spec, k));
+  const required = quality ? [...SPEC_KEYS, ...Object.keys(QUALITY_LIMITS)] : SPEC_KEYS;
+  if (keys.length !== required.length || !required.every(k => Object.hasOwn(spec, k))) {
+    return `item spec must have exact keys ${required.join(', ')}`;
+  }
+  if (quality) {
+    for (const [k, [min, max]] of Object.entries(QUALITY_LIMITS)) {
+      if (!Number.isInteger(spec[k]) || spec[k] < min || spec[k] > max) return `item spec ${k} must be a whole number from ${min} to ${max}`;
+    }
   }
   if (!Number.isInteger(spec.grid_x) || spec.grid_x < 0 || spec.grid_x > 20) {
     return 'item spec grid_x must be an integer from 0 to 20';
@@ -199,6 +215,16 @@ export function loadSpec(specsDir, itemId) {
   return item.spec;
 }
 
+// Only the registry rechecking a published piece calls this function. Both
+// root and the ledger originate in the trusted checkout. Fresh additions to a
+// reopened slot always take the current limits, including byte-identical ones.
+export function publicationSpec(spec, text, itemId, root) {
+  const records = JSON.parse(readFileSync(join(root, 'desk', 'legacy.json'), 'utf8'));
+  const record = records[itemId];
+  if (!record || createHash('sha256').update(text).digest('hex') !== record.sha256) return spec;
+  return { ...Object.fromEntries(SPEC_KEYS.map(k => [k, spec[k]])), ...record.limits };
+}
+
 // Loads canonical geometry keys and normalized station names for every existing merged district.
 export function loadExisting(dir, specsDir, { skipName } = {}) {
   const out = [];
@@ -215,7 +241,7 @@ export function loadExisting(dir, specsDir, { skipName } = {}) {
       const net = verifyNetwork(stations, segments, spec.portals);
       if (!net.ok) throw new Error(net.errors[0]);
       const names = new Set(stations.map((s) => normalizeName(s.name)));
-      out.push({ name, id, key: net.canonicalKey, interiorKey: net.interiorKey, names });
+      out.push({ name, id, key: net.canonicalKey, interiorKey: net.interiorKey, profile: trackProfile(stations, segments), names });
     } catch (error) {
       throw new Error(`could not verify merged districts/${name}: ${error.message}`);
     }
@@ -397,6 +423,36 @@ export function checkDistrict(text, { expectedId, spec, existing, maxSteps = LIM
     errors.push(`district has ${stats.transfers} transfer ${stats.transfers === 1 ? 'station' : 'stations'}; this item requires at least ${spec.min_transfers}`);
   }
 
+  let profile;
+  if (spec.min_axes !== undefined) {
+    // Charge before computing: at most 20 unit intervals per interior edge,
+    // four bin updates each, plus station and segment scans and normalization.
+    stats.steps += 4 * stations.length + 81 * segments.length + 25;
+    if (stats.steps > maxSteps) return { ok: false, errors: [budgetError(maxSteps)], stats };
+    profile = trackProfile(stations, segments);
+    stats.axes = profile.axes;
+    stats.width = profile.width;
+    stats.height = profile.height;
+    stats.loops = segments.length - stations.length - spec.portals.length + 1;
+    for (const [value, label, floor] of [
+      [stats.axes, 'interior track axes', spec.min_axes],
+      [stats.width, 'units of station width', spec.min_span],
+      [stats.height, 'units of station height', spec.min_span],
+      [stats.loops, 'independent loops', spec.min_loops],
+    ]) {
+      if (value < floor) errors.push(`district has ${value} ${label}; this item requires at least ${floor}`);
+    }
+  }
+
+  if (profile) {
+    stats.steps += comparisonSteps;
+    if (stats.steps > maxSteps) return { ok: false, errors: [budgetError(maxSteps)], stats };
+    const distance = trackDistance(profile, formatExample);
+    if (distance < spec.min_distance) {
+      errors.push(`interior track distance from the Harbor Point format example is ${distance.toFixed(2)}%; this item requires at least ${spec.min_distance}%; redraw the interior routes`);
+    }
+  }
+
   // Copy & cross-district unique station name check.
   if (errors.length === 0 && Array.isArray(existing)) {
     const names = stations.map((s) => ({ name: s.name, normalized: normalizeName(s.name) }));
@@ -413,6 +469,22 @@ export function checkDistrict(text, { expectedId, spec, existing, maxSteps = LIM
       if (old.interiorKey === net.interiorKey) {
         errors.push(`this district has the same interior track as districts/${safeText(old.name, 40)} (or a turn/mirror of it); design your own layout`);
         break;
+      }
+      if (profile) {
+        stats.steps += comparisonSteps;
+        if (stats.steps > maxSteps) {
+          errors.push(budgetError(maxSteps));
+          break;
+        }
+        if (!old.profile) {
+          errors.push('merged district lacks a verified interior track profile');
+          break;
+        }
+        const distance = trackDistance(profile, old.profile);
+        if (distance < spec.min_distance) {
+          errors.push(`interior track distance from districts/${safeText(old.name, 40)} is ${distance.toFixed(2)}%; this item requires at least ${spec.min_distance}%; change where the inner routes run`);
+          break;
+        }
       }
       stats.steps += names.length;
       if (stats.steps > maxSteps) {

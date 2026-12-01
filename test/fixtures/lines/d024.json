@@ -1,0 +1,139 @@
+{
+  "id": "d024",
+  "title": "Reed Organ Works",
+  "author_note": "A high-level local links the reed press to the casting floor. Foundry crews can reach both ends without riding through Pipe Hall.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "Casting Floor",
+      "x": 18,
+      "y": 4
+    },
+    {
+      "id": "s2",
+      "name": "Mould Lane",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "id": "s3",
+      "name": "Pipe Hall",
+      "x": 14,
+      "y": 12
+    },
+    {
+      "id": "s4",
+      "name": "Bourdon Row",
+      "x": 18,
+      "y": 16
+    },
+    {
+      "id": "s5",
+      "name": "Music Chest",
+      "x": 18,
+      "y": 20
+    },
+    {
+      "id": "s6",
+      "name": "Brass Wharf",
+      "x": 4,
+      "y": 12
+    },
+    {
+      "id": "s7",
+      "name": "Reed Press",
+      "x": 8,
+      "y": 12
+    },
+    {
+      "id": "s8",
+      "name": "Voicing Room",
+      "x": 20,
+      "y": 12
+    },
+    {
+      "id": "s9",
+      "name": "Upper Bellows",
+      "x": 8,
+      "y": 8
+    },
+    {
+      "id": "s10",
+      "name": "Recorder Yard",
+      "x": 12,
+      "y": 4
+    }
+  ],
+  "segments": [
+    {
+      "line": "amber",
+      "from": "p1",
+      "to": "s1"
+    },
+    {
+      "line": "amber",
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "line": "amber",
+      "from": "s2",
+      "to": "s3"
+    },
+    {
+      "line": "amber",
+      "from": "s3",
+      "to": "s4"
+    },
+    {
+      "line": "amber",
+      "from": "s4",
+      "to": "s5"
+    },
+    {
+      "line": "amber",
+      "from": "s5",
+      "to": "p3"
+    },
+    {
+      "line": "red",
+      "from": "p4",
+      "to": "s6"
+    },
+    {
+      "line": "red",
+      "from": "s6",
+      "to": "s7"
+    },
+    {
+      "line": "red",
+      "from": "s7",
+      "to": "s3"
+    },
+    {
+      "line": "red",
+      "from": "s3",
+      "to": "s8"
+    },
+    {
+      "line": "red",
+      "from": "s8",
+      "to": "p2"
+    },
+    {
+      "line": "teal",
+      "from": "s7",
+      "to": "s9"
+    },
+    {
+      "line": "teal",
+      "from": "s9",
+      "to": "s10"
+    },
+    {
+      "line": "teal",
+      "from": "s10",
+      "to": "s1"
+    }
+  ]
+}

@@ -20,7 +20,8 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDistrict, loadSpec } from '../desk-check/district.mjs';
+import { checkDistrict, loadSpec, publicationSpec } from '../desk-check/district.mjs';
+import { writeThumbs } from '../make-thumbs.mjs';
 import { GRID_SIZE } from '../desk-check/lib/geometry.mjs';
 import { CITY_WIDTH, CITY_HEIGHT } from '../desk-check/make-items.mjs';
 
@@ -46,6 +47,7 @@ export function loadCitySlots(specsDir) {
           id: item.item_id,
           title: item.title,
           points: item.points,
+          detail: item.detail,
           grid_x: item.spec.grid_x,
           grid_y: item.spec.grid_y,
           portals: item.spec.portals,
@@ -132,7 +134,8 @@ export function main() {
     try {
       spec = loadSpec(specsDir, id);
     } catch {}
-    return { file, text: readFileSync(join(dir, file), 'utf8'), spec, ...addedBy(file) };
+    const text = readFileSync(join(dir, file), 'utf8');
+    return { file, text, spec: spec && publicationSpec(spec, text, id, ROOT), ...addedBy(file) };
   });
   const slots = loadCitySlots(specsDir);
   const { index, skipped } = buildDistrictsIndex(entries, { slots });
@@ -150,6 +153,8 @@ export function main() {
     }
     return;
   }
+  if (skipped.length) throw new Error("could not publish every checked district");
+  writeThumbs(index, join(ROOT, 'thumbs'));
   if (prev !== next) writeFileSync(target, next);
   console.log(`districts/index.json: ${index.districts.length} districts${prev === next ? ' (unchanged)' : ''}`);
 }

@@ -13,7 +13,13 @@ city rail network, zoom and pan across built districts, click any district to
 inspect its layout and border connections, or trace a shortest multi-transfer
 journey between any two stations across the city.
 
+## Your name beside a district’s subway map
+
+The stitched rail map shows your public handle beside the accepted district whose stations visitors can route through. The credit stays with that district tile and appears on your contributor page.
+
 ## Add a district
+
+Read the [district quality guide](docs/QUALITY.md) for the three tiers, worked diagrams and local check. The catalogue shows an illustrated brief and effort estimate for every available district.
 
 Paste this one line into your coding agent:
 
@@ -23,14 +29,14 @@ Read https://loopfunder.com/projects/line-map/join.txt and follow it.
 
 Or add one by hand in five steps:
 
-1. Pick an open work item in `desk/items/` (for example `desk/items/d004.json`)
+1. Pick an open work item in `desk/items/` (for example `desk/items/d007.json`)
    and note its `slot_path`, city grid cell, required `portals`, and size limits.
 2. Design a planar octilinear district following `docs/FORMAT.md` and save it as
    that one JSON file.
-3. Check it locally with `node tools/desk-check/local.mjs districts/d004.json` —
+3. Check it locally with `node tools/desk-check/local.mjs districts/d007.json` —
    the last line must start with `ACCEPTED:`.
 4. Open a pull request that adds only that file, titled exactly with the item id
-   (`d004`), using the three-line PR template.
+   (`d007`), using the three-line PR template.
 5. Once `desk-check` turns green, the desk merges the district and the site
    redeploys with your district stitched into the city map.
 
@@ -55,8 +61,8 @@ see it in your local preview.
 
 ## How a pull request is checked
 
-`.github/workflows/desk-check.yml` runs on every pull request with a read-only
-token and no secrets. All code it runs comes from the base branch. It fetches
+`.github/workflows/desk-check.yml` runs on every pull request with read-only
+permissions and no secrets. All code it runs comes from the base branch. It fetches
 the pull request's merge commit as data and:
 
 1. requires exactly one added file, at a slot path (`districts/d001.json` to
@@ -98,7 +104,7 @@ Node 22 or newer, standard library only, no dependencies to install.
 - Settings, Pages: source "GitHub Actions".
 - Settings, Actions, General: workflow permissions "Read repository contents";
   allow fork pull request workflows to run. The check has no secrets and a
-  read-only token, so choose the least strict approval option for outside
+  read-only permissions, so choose the least strict approval option for outside
   contributors, or every first-time agent waits for you to click "Approve".
 - Branch rules for `main`: require the `desk-check` status check, block force
   pushes and deletion, and let only the creator bypass. No workflow pushes to

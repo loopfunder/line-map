@@ -3,7 +3,7 @@
 // item spec before a person or the map viewer ever sees it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,15 +62,17 @@ const rejects = (district, pattern, opts = {}) => {
   return r;
 };
 
-test('the three seed districts are accepted against their base items and each other', () => {
+test('the three seed districts are accepted against their base items and each other', t => {
   const districtsDir = join(ROOT, 'districts');
   const itemsDir = join(ROOT, 'desk', 'items');
-  const files = readdirSync(districtsDir).filter((f) => /^d[0-9]{3}\.json$/.test(f)).sort();
-  assert.ok(files.includes('d001.json') && files.includes('d002.json') && files.includes('d003.json'));
+  const files = ['d001.json', 'd002.json', 'd003.json'];
+  const refs = mkdtempSync(join(tmpdir(), 'seed-city-'));
+  t.after(() => rmSync(refs, { recursive: true, force: true }));
+  for (const f of files) writeFileSync(join(refs, f), readFileSync(join(districtsDir, f)));
   for (const f of files) {
     const id = f.slice(0, 4);
     const spec = loadSpec(itemsDir, id);
-    const existing = loadExisting(districtsDir, itemsDir, { skipName: f });
+    const existing = loadExisting(refs, itemsDir, { skipName: f });
     const r = checkDistrict(readFileSync(join(districtsDir, f), 'utf8'), { expectedId: id, spec, existing });
     assert.equal(r.ok, true, `${f}: ${r.errors.join('; ')}`);
     assert.ok(r.stats.stations >= spec.min_stations && r.stats.stations <= spec.max_stations);
@@ -80,17 +82,21 @@ test('the three seed districts are accepted against their base items and each ot
   }
 });
 
-test('the JSON example in docs/FORMAT.md passes against d004 spec and existing seeds', () => {
+test('the format example shows valid portal geometry but lacks the new starter stop count', () => {
   const doc = readFileSync(join(ROOT, 'docs', 'FORMAT.md'), 'utf8');
   const blocks = [...doc.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]);
   assert.ok(blocks.length >= 1, 'docs/FORMAT.md has a json example');
   const itemsDir = join(ROOT, 'desk', 'items');
-  const existing = loadExisting(join(ROOT, 'districts'), itemsDir);
+  const archive = JSON.parse(readFileSync(join(ROOT, 'desk', 'legacy.json'), 'utf8'));
   for (const text of blocks) {
     const id = JSON.parse(text).id;
     const spec = loadSpec(itemsDir, id);
-    const r = checkDistrict(text, { expectedId: id, spec, existing });
-    assert.equal(r.ok, true, r.errors.join('; '));
+    const oldSpec = { ...SAMPLE_SPEC, portals: spec.portals, ...archive[id].limits };
+    const old = checkDistrict(text, { expectedId: id, spec: oldSpec });
+    assert.equal(old.ok, true, old.errors.join('; '));
+    const current = checkDistrict(text, { expectedId: id, spec });
+    assert.equal(current.ok, false);
+    assert.match(current.errors.join(' '), /5 stations.*7 to 10/);
   }
 });
 

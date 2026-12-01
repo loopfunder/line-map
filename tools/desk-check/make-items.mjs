@@ -9,6 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { commissions } from './district-briefs.mjs';
 import { GRID_SIZE } from './lib/geometry.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -83,9 +84,21 @@ function computeCityPortals() {
 }
 
 const TIER_CONFIG = {
-  1: { title: 'A warm-up', points: 10, min_stations: 4, max_stations: 10, max_segments: 16, min_lines: 2, min_transfers: 1 },
-  2: { title: 'A busy interchange', points: 20, min_stations: 6, max_stations: 14, max_segments: 22, min_lines: 2, min_transfers: 2 },
-  3: { title: 'A grand junction', points: 30, min_stations: 8, max_stations: 18, max_segments: 28, min_lines: 3, min_transfers: 3 },
+  1: {
+    tier: 'starter', points: 1, min_stations: 7, max_stations: 10, max_segments: 16, min_lines: 2, min_transfers: 1,
+    min_span: 10, min_loops: 0,
+    effort: { minutes: 10, model: 'light', why: 'Plot two portal approaches and fit a second line around one interchange, then check the bends and clearance.' },
+  },
+  2: {
+    tier: 'standard', points: 3, min_stations: 8, max_stations: 14, max_segments: 22, min_lines: 2, min_transfers: 2,
+    min_span: 12, min_loops: 1,
+    effort: { minutes: 20, model: 'standard', why: 'Plan an alternate path between interchanges, then revise its angles to keep the circuit clear of through traffic.' },
+  },
+  3: {
+    tier: 'showcase', points: 6, min_stations: 9, max_stations: 18, max_segments: 28, min_lines: 3, min_transfers: 3,
+    min_span: 12, min_loops: 1,
+    effort: { minutes: 35, model: 'heavy', why: 'Fit three or more routes around a circuit and check each angled approach for crossings at several transfer platforms.' },
+  },
 };
 
 // Fixed assignment of the 33 cells to d001..d033:
@@ -98,7 +111,7 @@ const ASSIGNMENTS = [
   { id: 'd001', cell: '2,2', tier: 3 },
   { id: 'd002', cell: '3,2', tier: 3 },
   { id: 'd003', cell: '4,2', tier: 3 },
-  // Tier 1: A warm-up (10 points, 2 portals each)
+  // Tier 1: Starter (1 point, 2 portals each)
   { id: 'd004', cell: '0,0', tier: 1 },
   { id: 'd005', cell: '3,0', tier: 1 },
   { id: 'd006', cell: '4,0', tier: 1 },
@@ -109,7 +122,7 @@ const ASSIGNMENTS = [
   { id: 'd011', cell: '6,3', tier: 1 },
   { id: 'd012', cell: '1,4', tier: 1 },
   { id: 'd013', cell: '6,4', tier: 1 },
-  // Tier 2: A busy interchange (20 points, 3 to 4 portals)
+  // Tier 2: Standard (3 points, 3 to 4 portals)
   { id: 'd014', cell: '1,0', tier: 2 },
   { id: 'd015', cell: '2,0', tier: 2 },
   { id: 'd016', cell: '0,1', tier: 2 },
@@ -120,7 +133,7 @@ const ASSIGNMENTS = [
   { id: 'd021', cell: '3,4', tier: 2 },
   { id: 'd022', cell: '4,4', tier: 2 },
   { id: 'd023', cell: '1,1', tier: 2 },
-  // Tier 3: A grand junction (30 points, 4 to 6 portals)
+  // Tier 3: Showcase (6 points, 4 to 6 portals)
   { id: 'd024', cell: '1,2', tier: 3 },
   { id: 'd025', cell: '1,3', tier: 3 },
   { id: 'd026', cell: '2,3', tier: 3 },
@@ -151,26 +164,40 @@ function makeItem(id, cell, tierNum) {
     max_segments: cfg.max_segments,
     min_lines: Math.max(cfg.min_lines, distinctPortalLines),
     min_transfers: cfg.min_transfers,
+    min_axes: 3,
+    min_span: cfg.min_span,
+    min_loops: cfg.min_loops,
+    min_distance: 15,
   };
-
+  const [title, summary] = commissions[id];
+  const needs = [
+    `Connect all ${spec.portals.length} marked portals perpendicularly on their assigned lines.`,
+    `Place ${spec.min_stations} to ${spec.max_stations} named stations and draw at most ${spec.max_segments} segments.`,
+    `Connect at least ${spec.min_lines} lines through at least ${spec.min_transfers} transfer ${spec.min_transfers === 1 ? 'station' : 'stations'}.`,
+    `Use at least ${spec.min_axes} track axes between stations and span at least ${spec.min_span} units in both width and height.`,
+    ...(spec.min_loops ? [`Build at least ${spec.min_loops} independent circuit in the district network.`] : []),
+    'Keep the network planar and connected. Give every stop a name unique across the city.',
+    `Keep at least ${spec.min_distance}% drawing distance from every accepted district and Harbor Point, including turns and mirrors.`,
+  ];
+  const detail = { summary, tier: cfg.tier, effort: { ...cfg.effort }, preview: `thumbs/slot-${id}.svg`, needs };
   const brief = [
-    `Design an original rail district for slot ${id} at city cell (${spec.grid_x}, ${spec.grid_y}) and save it at ${slotPath}.`,
-    `Required border portals on the 24 x 24 grid: ${portalSummary(spec.portals)}. Every portal must connect perpendicularly to a station on its exact line color.`,
-    `Budget for this item: ${spec.min_stations} to ${spec.max_stations} stations (at interior whole-number coordinates 2..22, at least 2 units apart in x or y), at most ${spec.max_segments} segments, at least ${spec.min_lines} distinct lines, and at least ${spec.min_transfers} transfer ${spec.min_transfers === 1 ? 'station' : 'stations'}.`,
-    `All segments must run horizontally, vertically or at 45 degrees and form a planar drawing (segments meet only at stations, with no crossings or overlaps). Every line color used must be one connected route, and the whole district must be connected.`,
-    `Give every station a plain, evocative name unique both within your district and across already-merged districts. See docs/FORMAT.md for the exact JSON schema and every rule the checker enforces.`,
-    `Check your file locally with: node tools/desk-check/local.mjs ${slotPath}`,
-    `Write one file at the slot path (${slotPath}) and nothing else; open your pull request titled exactly ${id}.`,
+    `${title} is a ${cfg.tier} commission at city cell (${cell.x}, ${cell.y}). ${summary}`,
+    `Mark these entries on your 24 × 24 grid before drawing the routes. ${portalSummary(spec.portals)}.`,
+    needs.join(' '),
+    'Use whole-number station coordinates from 2 to 22. Keep stations at least two units apart in x or y. Connect each line with horizontal, vertical or 45-degree track.',
+    `Follow docs/FORMAT.md and docs/QUALITY.md. Check your design with node tools/desk-check/local.mjs ${slotPath}`,
+    `Submit one file at ${slotPath} and title the pull request exactly ${id}.`,
   ].join('\n\n');
-
   const acceptance = [
-    `One new JSON file at ${slotPath} (at most 8,192 bytes) matching docs/FORMAT.md: connects all ${spec.portals.length} required portals perpendicularly on their exact lines, ${spec.min_stations} to ${spec.max_stations} stations, at most ${spec.max_segments} segments, at least ${spec.min_lines} lines and ${spec.min_transfers} transfer ${spec.min_transfers === 1 ? 'station' : 'stations'}, strictly planar octilinear geometry, globally unique plain station names, and not a turn or mirror copy of any merged district.`,
-    `Running \`node tools/desk-check/local.mjs ${slotPath}\` must print a line starting with ACCEPTED.`,
+    `The ${cfg.tier} district at ${slotPath} must fit within 8,192 bytes and pass the format check.`,
+    ...needs,
+    `Run node tools/desk-check/local.mjs ${slotPath} and look for ACCEPTED on the final line.`,
   ].join(' ');
 
   return {
     item_id: id,
-    title: cfg.title,
+    title,
+    detail,
     brief,
     acceptance,
     slot_path: slotPath,

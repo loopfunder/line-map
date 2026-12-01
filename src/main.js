@@ -314,14 +314,67 @@ export function panViewBox(start, viewport, dx, dy) {
   return { ...start, x: start.x - dx / scale, y: start.y - dy / scale };
 }
 
-function districtCard(district) {
+function thumbnail(path) {
+  const img = el('img');
+  img.src = `./${path}`;
+  img.alt = '';
+  img.loading = 'lazy';
+  return img;
+}
+
+function slotCard(slot) {
+  const { detail } = slot;
+  const card = el('li', 'slot-card');
+  const preview = el('div', 'slot-preview');
+  preview.append(thumbnail(detail.preview));
+  const copy = el('div', 'slot-copy');
+  const effort = detail.effort;
+  copy.append(
+    el('p', 'card-kicker', `${slot.id} · cell (${slot.grid_x}, ${slot.grid_y})`),
+    el('h3', 'card-title', slot.title),
+    el('p', 'slot-effort', `${detail.tier} · ${effort.minutes} min · ${effort.model} model`),
+    el('p', 'slot-summary', detail.summary),
+  );
+  const requirements = el('details', 'slot-brief');
+  const list = el('ul');
+  list.append(...detail.needs.map(need => el('li', null, need)));
+  requirements.append(el('summary', null, 'Read the requirements'), list, el('p', null, effort.why));
+  const join = el('a', 'slot-join', 'Add this piece with your own agent');
+  join.href = 'https://loopfunder.com/help-build/line-map';
+  copy.append(requirements, join);
+  card.append(preview, copy);
+  return card;
+}
+
+export function describeServices(district, portalConnections) {
+  const lines = stationLinesMap(district);
+  const services = [];
+  for (const line of LINE_ORDER) {
+    const served = district.stations.filter(s => lines.get(s.id).has(line));
+    if (!served.length) continue;
+    const transfers = served.filter(s => lines.get(s.id).size > 1).map(s => s.name);
+    const exits = district.portals.filter(p => p.line === line).map(p => {
+      const neighbor = portalConnections.get(`${district.id}:${p.id}`)?.neighborTitle;
+      return neighbor ? `${p.side} to ${neighbor}` : `${p.side} border`;
+    });
+    services.push({
+      line, stops: served.length,
+      borders: exits.length ? exits.join(' · ') : 'District local',
+      connections: transfers.length ? `Change at ${transfers.join(', ')}.` : 'Single-line stops throughout.',
+    });
+  }
+  return services;
+}
+
+function districtCard(district, fallback) {
   const card = el('li', 'district-card');
   const link = el('a', 'district-link');
   link.href = `#${district.id}`;
 
   const preview = el('div', 'preview');
   preview.setAttribute('aria-hidden', 'true');
-  preview.append(renderPreviewSvg(district));
+  if (fallback) preview.append(renderPreviewSvg(district));
+  else preview.append(thumbnail(`thumbs/${district.id}.svg`));
 
   const summary = el('div', 'card-summary');
   const stCount = district.stats?.stations ?? district.stations.length;
@@ -373,7 +426,8 @@ async function mount() {
   const graph = buildCityGraph(districts);
 
   const inspect = get('inspect');
-  const featured = districts[0];
+  const tiers = new Map((city.slots ?? []).map(slot => [slot.id, slot.detail?.tier]));
+  const featured = districts.find(d => tiers.get(d.id) === 'showcase') ?? districts[0];
   if (featured) {
     inspect.href = `#${featured.id}`;
     inspect.textContent = `Inspect ${featured.title}`;
@@ -389,6 +443,19 @@ async function mount() {
   const slotTotal = city.slots?.length ?? districts.length;
   get('network-count').textContent =
     `${districts.length} of ${slotTotal} districts built · ${totalStations} stations · ${totalSegments} segments`;
+
+  const occupied = new Set(districts.map(d => d.id));
+  const openSlots = (city.slots ?? []).filter(slot => slot.detail && !occupied.has(slot.id));
+  const tierSelect = get('slot-tier');
+  get('open-slots').hidden = fallback || !(city.slots ?? []).some(slot => slot.detail);
+  get('open-shortcut').hidden = get('open-slots').hidden;
+  function renderSlots() {
+    const visible = openSlots.filter(slot => !tierSelect.value || slot.detail.tier === tierSelect.value);
+    get('slot-count').textContent = `${visible.length} open ${visible.length === 1 ? 'district' : 'districts'}`;
+    get('slot-list').replaceChildren(...visible.map(slotCard));
+  }
+  tierSelect.addEventListener('change', renderSlots);
+  renderSlots();
 
   // Populate line legend.
   legend.replaceChildren(...LINE_ORDER.map((key) => {
@@ -617,6 +684,14 @@ async function mount() {
     districtStats.textContent =
       `${stCount} stations · ${segCount} segments · ${lineCount} lines · ${trCount} ${trCount === 1 ? 'transfer' : 'transfers'} · ${district.portals.length} portals`;
 
+    get('service-list').replaceChildren(...describeServices(district, graph.portalConnections).map(service => {
+      const row = el('li');
+      const pill = el('span', 'line-pill', LINE_META[service.line].label);
+      pill.style.setProperty('--line-color', LINE_META[service.line].color);
+      row.append(pill, el('p', 'service-census', `${service.stops} stops · ${service.borders}`),
+        el('p', 'service-connections', service.connections));
+      return row;
+    }));
     districtMapStage.replaceChildren(renderDistrictSvg(district, graph.portalConnections));
     districtDesc.textContent = describeDistrict(district);
 
@@ -686,7 +761,7 @@ async function mount() {
     document.title = activeDistrict ? `${activeDistrict.title} · Line Map` : 'Line Map';
 
     if (!activeDistrict) {
-      const cards = districts.map((d) => districtCard(d));
+      const cards = districts.map((d) => districtCard(d, fallback));
       districtList.replaceChildren(...cards.map(({ card }) => card));
       updateRoute();
       if (previous) {

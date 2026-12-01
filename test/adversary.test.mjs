@@ -10,7 +10,20 @@ import { runTemplateCheck } from '../tools/desk-check/template-check.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const witness = JSON.parse(readFileSync(join(root, 'docs/FORMAT.md'), 'utf8').match(/```json\n([\s\S]+?)\n```/)[1]);
-const witnessSpec = read('desk/items/d004.json').spec;
+// The independent geometric oracle exercises the original format separately
+// from the admission floor. Keep its worked example and size limits fixed.
+const witnessSpec = {
+  grid_size: 24, grid_x: 0, grid_y: 0, min_stations: 4, max_stations: 10,
+  min_lines: 2, min_transfers: 1, max_segments: 16,
+  portals: [{ id: 'p1', side: 'E', pos: 6, line: 'green' }, { id: 'p2', side: 'S', pos: 12, line: 'red' }],
+};
+function seedCatalogue(t) {
+  const dir = scratch(t);
+  for (const id of ['d001', 'd002', 'd003']) {
+    writeFileSync(join(dir, id + '.json'), JSON.stringify(read('districts/' + id + '.json')));
+  }
+  return loadExisting(dir, join(root, 'desk/items'));
+}
 const colors = ['red', 'blue', 'green', 'amber', 'purple', 'teal'];
 const cli = join(root, 'tools/desk-check/district.mjs');
 
@@ -250,7 +263,7 @@ test('independent geometry and graph judge agrees on 800 generated districts', (
   const previous = ['d001', 'd002', 'd003'].map((id) => ({
     district: read('districts/' + id + '.json'), spec: read('desk/items/' + id + '.json').spec,
   }));
-  const catalogue = loadExisting(join(root, 'districts'), join(root, 'desk/items'));
+  const catalogue = seedCatalogue(t);
   let state = 0x15ad419;
   const pick = (n) => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -287,8 +300,8 @@ test('independent geometry and graph judge agrees on 800 generated districts', (
   t.diagnostic(accepted + ' accepted, ' + rejected + ' rejected, ' + copies + ' transformed seed copies');
 });
 
-test('all eight transforms of every seed are rejected after recoloring and relabeling', () => {
-  const catalogue = loadExisting(join(root, 'districts'), join(root, 'desk/items'));
+test('all eight transforms of every seed are rejected after recoloring and relabeling', (t) => {
+  const catalogue = seedCatalogue(t);
   for (const id of ['d001', 'd002', 'd003']) {
     for (const [i, turn] of symmetries.entries()) {
       const { district, spec } = transformed(read('districts/' + id + '.json'), read('desk/items/' + id + '.json').spec, turn, i + 1);
@@ -298,7 +311,7 @@ test('all eight transforms of every seed are rejected after recoloring and relab
   }
 });
 
-test('trimming mismatched portals and moving a straight-through stop cannot reuse a seed interior', () => {
+test('trimming mismatched portals and moving a straight-through stop cannot reuse a seed interior', (t) => {
   const district = read('districts/d002.json');
   district.id = 'd027';
   district.title = 'Audit Junction';
@@ -308,7 +321,7 @@ test('trimming mismatched portals and moving a straight-through stop cannot reus
     .filter(({ from, to }) => [from, to].every((id) => id.startsWith('s') || portals[id]))
     .map(({ from, to, line }) => ({ from: portals[from] ?? from, to: portals[to] ?? to, line: line === 'teal' ? 'amber' : line }));
   const spec = read('desk/items/d027.json').spec;
-  const existing = loadExisting(join(root, 'districts'), join(root, 'desk/items'));
+  const existing = seedCatalogue(t);
   const grandCentral = [{ district: read('districts/d002.json'), spec: read('desk/items/d002.json').spec }];
   const verdict = () => checkDistrict(JSON.stringify(district), { expectedId: 'd027', spec, existing });
   assert.equal(checkDistrict(JSON.stringify(district), { expectedId: 'd027', spec }).ok, true);
@@ -319,7 +332,7 @@ test('trimming mismatched portals and moving a straight-through stop cannot reus
   }
   Object.assign(district.stations.find(({ id }) => id === 's9'), { x: 6, y: 6 });
   assert.equal(judge(district, spec, grandCentral), true);
-  assert.equal(verdict().ok, true, verdict().errors.join(' '));
+  assert.match(verdict().errors.join(' '), /2 interior track axes.*at least 3/);
 });
 
 test('coordinate tokens must denote exact whole numbers, even when IEEE-754 rounds them', () => {
@@ -522,6 +535,12 @@ test('a high-conflict max-size submission gets a bounded rejection and final ver
 test('CLI rejects invalid encodings and accepts the byte ceiling', (t) => {
   const path = scratch(t);
   const file = join(path, 'd004.json');
+  const specs = join(path, 'specs');
+  const existing = join(path, 'existing');
+  mkdirSync(specs);
+  mkdirSync(existing);
+  writeFileSync(join(specs, 'd004.json'), JSON.stringify({ item_id: 'd004', spec: witnessSpec }));
+  const args = [cli, file, '--specs', specs, '--existing', existing];
   const raw = Buffer.from(JSON.stringify(witness));
   const bad = [
     [Buffer.from([0xef, 0xbb, 0xbf]), /byte order mark/],
@@ -532,17 +551,17 @@ test('CLI rejects invalid encodings and accepts the byte ceiling', (t) => {
   ];
   for (const [prefix, reason] of bad) {
     writeFileSync(file, Buffer.concat([prefix, raw]));
-    const result = spawnSync(process.execPath, [cli, file], { encoding: 'utf8', timeout: 20_000 });
+    const result = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20_000 });
     assert.equal(result.status, 1);
     assert.equal(result.stderr, '');
     assert.match(result.stdout, reason);
   }
   writeFileSync(file, Buffer.concat([raw, Buffer.from([0xf0, 0x9f])]));
-  const truncated = spawnSync(process.execPath, [cli, file], { encoding: 'utf8', timeout: 20_000 });
+  const truncated = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20_000 });
   assert.equal(truncated.status, 1);
   assert.match(truncated.stdout, /UTF-8/);
   writeFileSync(file, Buffer.concat([raw, Buffer.alloc(8192 - raw.length, 0x20)]));
-  const exact = spawnSync(process.execPath, [cli, file], { encoding: 'utf8', timeout: 20_000 });
+  const exact = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20_000 });
   assert.equal(exact.status, 0);
   assert.match(exact.stdout, /^ACCEPTED: d004/m);
 });

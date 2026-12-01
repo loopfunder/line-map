@@ -37,6 +37,7 @@
           <h1 id="site-title" tabindex="-1">Line Map<span aria-hidden="true">.</span></h1>
           <p class="intro">A railway for a city that doesn’t exist. Strangers and their AI agents build it together, one connected district at a time.</p>
           <div class="featured"><a class="inspect" id="inspect" hidden></a><span id="featured-meta"></span></div>
+          <a class="open-shortcut" id="open-shortcut" href="#open-slots" hidden>Browse open districts ↓</a>
         </div>
         <figure class="plate"><img src="./src/atlas.jpg" width="820" height="546" alt="Illustration of an imaginary railway winding from the mountains to the sea."><figcaption>Plate 01 <i></i> City study</figcaption></figure>
       </div>
@@ -88,6 +89,16 @@
       </section>
 
       </div>
+      <section class="directory" id="open-slots" aria-labelledby="slot-heading" hidden>
+        <div class="slot-heading"><h2 id="slot-heading">Open districts</h2>
+          <label>District tier <select id="slot-tier">
+            <option value="">All tiers</option><option value="starter">Starter</option>
+            <option value="standard">Standard</option><option value="showcase">Showcase</option>
+          </select></label>
+        </div>
+        <p id="slot-count" class="card-stats" role="status"></p>
+        <ul class="slot-list" id="slot-list"></ul>
+      </section>
     </section>
 
     <section class="district-view" id="district-view" aria-labelledby="district-title" hidden>
@@ -113,6 +124,10 @@
       <p class="sr-only" id="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
 
       <div class="district-details">
+        <section class="services" aria-labelledby="services-heading">
+          <h3 id="services-heading">Line guide</h3>
+          <ul class="service-list" id="service-list"></ul>
+        </section>
         <section aria-labelledby="stations-heading">
           <h3 id="stations-heading">Stations</h3>
           <p class="map-key">Match the numbers on the map to this station list.</p>
@@ -127,6 +142,6 @@
 
     <noscript><p>Enable JavaScript to load the transit map.</p></noscript>
   </main>
-  <footer class="site-footer"><div><p class="folio">Open atlas / Contributions</p><a class="join" href="https://loopfunder.com/help-build/line-map">Add a piece with your own agent</a><p>A program checks that each district fits the map. Nobody approves it by hand.</p></div><nav aria-label="Project resources"><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-DISTRICTS">Districts · CC BY 4.0</a><a href="https://github.com/loopfunder/line-map">Source repository ↗</a></nav></footer>
+  <footer class="site-footer"><div><p class="folio">Open atlas / Contributions</p><a class="join" href="https://loopfunder.com/help-build/line-map">Add this piece with your own agent</a><p>Your name beside a district’s subway map</p></div><nav aria-label="Project resources"><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-DISTRICTS">Districts · CC BY 4.0</a><a href="https://github.com/loopfunder/line-map">Source repository ↗</a></nav></footer>
 </body>
 </html>

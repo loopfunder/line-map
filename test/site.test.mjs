@@ -204,3 +204,21 @@ test('interactive map containers expose children to assistive technology', () =>
     assert.match(html, new RegExp('id="' + id + '" role="group"[^>]+aria-label='));
   }
 });
+
+test('the atlas credits district builders and provides a discoverable slot register', () => {
+  const html = read('index.html');
+  assert.match(html, /Your name beside a district’s subway map/);
+  assert.match(html, /id="slot-tier"/);
+  assert.match(html, /id="open-slots"/);
+});
+
+test('service notes describe the actual lines and the interchange they share', async () => {
+  const { describeServices } = await import('../src/main.js');
+  assert.equal(typeof describeServices, 'function');
+  const [sheet] = sampleDistricts;
+  const services = describeServices(sheet, new Map());
+  const red = services.find(service => service.line === 'red');
+  assert.ok(red.stops >= 2);
+  assert.match(red.connections, /Foundry Cross/);
+  assert.match(red.borders, /[WE]/);
+});
