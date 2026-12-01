@@ -1,0 +1,210 @@
+{
+  "id": "d028",
+  "title": "Lantern Court Circuit",
+  "author_note": "Civic meets Gold at Sun Court. The local Canal route links the north portico, Petition Square and Seal Court, with a choice of paths around the eastern halls.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "North Docket",
+      "x": 6,
+      "y": 4
+    },
+    {
+      "id": "s2",
+      "name": "Lantern Portico",
+      "x": 6,
+      "y": 8
+    },
+    {
+      "id": "s3",
+      "name": "Gavel Walk",
+      "x": 10,
+      "y": 12
+    },
+    {
+      "id": "s4",
+      "name": "Sun Court",
+      "x": 10,
+      "y": 18
+    },
+    {
+      "id": "s5",
+      "name": "Seal Court",
+      "x": 8,
+      "y": 20
+    },
+    {
+      "id": "s6",
+      "name": "South Clerk Gate",
+      "x": 6,
+      "y": 22
+    },
+    {
+      "id": "s7",
+      "name": "Brass Steps",
+      "x": 4,
+      "y": 18
+    },
+    {
+      "id": "s8",
+      "name": "Petition Square",
+      "x": 16,
+      "y": 18
+    },
+    {
+      "id": "s9",
+      "name": "East Rotunda",
+      "x": 22,
+      "y": 18
+    },
+    {
+      "id": "s10",
+      "name": "Scribe Terrace",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "id": "s11",
+      "name": "Jury Cloister",
+      "x": 16,
+      "y": 4
+    },
+    {
+      "id": "s12",
+      "name": "East Lantern",
+      "x": 20,
+      "y": 8
+    },
+    {
+      "id": "s13",
+      "name": "Ledger Arch",
+      "x": 20,
+      "y": 14
+    },
+    {
+      "id": "s14",
+      "name": "Vellum Annex",
+      "x": 20,
+      "y": 22
+    },
+    {
+      "id": "s15",
+      "name": "Cistern Hall",
+      "x": 12,
+      "y": 22
+    },
+    {
+      "id": "s16",
+      "name": "Low Gallery",
+      "x": 10,
+      "y": 20
+    }
+  ],
+  "segments": [
+    {
+      "from": "p1",
+      "to": "s1",
+      "line": "purple"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "line": "purple"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "line": "purple"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "line": "purple"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "line": "purple"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "line": "purple"
+    },
+    {
+      "from": "s6",
+      "to": "p3",
+      "line": "purple"
+    },
+    {
+      "from": "p4",
+      "to": "s7",
+      "line": "amber"
+    },
+    {
+      "from": "s7",
+      "to": "s4",
+      "line": "amber"
+    },
+    {
+      "from": "s4",
+      "to": "s8",
+      "line": "amber"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "line": "amber"
+    },
+    {
+      "from": "s9",
+      "to": "p2",
+      "line": "amber"
+    },
+    {
+      "from": "s2",
+      "to": "s10",
+      "line": "teal"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "line": "teal"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "line": "teal"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "line": "teal"
+    },
+    {
+      "from": "s8",
+      "to": "s14",
+      "line": "teal"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "line": "teal"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "line": "teal"
+    },
+    {
+      "from": "s16",
+      "to": "s5",
+      "line": "teal"
+    },
+    {
+      "from": "s13",
+      "to": "s8",
+      "line": "teal"
+    }
+  ]
+}
