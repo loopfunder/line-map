@@ -21,6 +21,8 @@ The stitched rail map shows your public handle beside the accepted district whos
 
 Read the [district quality guide](docs/QUALITY.md) for the three tiers, worked diagrams and local check. The catalogue shows an illustrated brief and effort estimate for every available district.
 
+Once you choose a slot, [find its built neighbours](docs/QUALITY.md#find-your-built-neighbours) to see which lines your riders could already reach.
+
 Paste this one line into your coding agent:
 
 ```

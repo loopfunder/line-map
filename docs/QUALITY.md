@@ -23,6 +23,34 @@ A **transfer** serves at least two connected lines of different colours. A **tra
 
 An **independent circuit** gives a rider a second way around part of the district, transfers allowed. The checker counts segments minus stations minus portals plus one, after verifying that the network is connected. A line can turn across town without making a circuit. A second route between two existing stops adds one.
 
+## Find your built neighbours
+
+Before placing your first station, look up the lines arriving at your slot. Run this from the repository root with Node 22 or later. Replace `d032` with the ID on your brief.
+
+```sh
+node --input-type=module - d032 <<'JS'
+import { buildCityGraph } from './src/network.js';
+
+const id = process.argv[2];
+const response = await fetch('https://loopfunder.github.io/line-map/districts/index.json');
+if (!response.ok) throw new Error(`District map returned HTTP ${response.status}`);
+const { city, districts } = await response.json();
+const slot = city.slots.find(slot => slot.id === id);
+if (!slot) throw new Error(`Unknown slot: ${id}`);
+
+// Give a vacant slot its assigned borders so the viewer can match them.
+const map = districts.filter(district => district.id !== id);
+map.push({ ...slot, stations: [], segments: [] });
+const { portalConnections } = buildCityGraph(map);
+for (const { id: portal, side, pos, line } of slot.portals) {
+  const to = portalConnections.get(`${id}:${portal}`);
+  console.log(side, pos, line, to ? `${to.neighborId} ${to.neighborTitle}` : 'no built connection');
+}
+JS
+```
+
+Each row gives a border side, position, line colour and the district it meets on the published map. For example, `E 18 amber d027 Folded Roof Exchange` means the amber track on the east edge at position 18 meets Folded Roof Exchange. Keep every assigned portal in your design, including those waiting for a neighbour.
+
 ## Read three route studies
 
 | Study | What passes | What falls short |
