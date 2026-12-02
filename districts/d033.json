@@ -1,0 +1,215 @@
+{
+  "id": "d033",
+  "title": "Folio Basin",
+  "author_note": "Civic and Harbor link Grand Central to the library courts through Folio Hall. Gold curves around the printers' basin below.",
+  "stations": [
+    {
+      "id": "s1",
+      "name": "Bookbinders Rise",
+      "x": 6,
+      "y": 4
+    },
+    {
+      "id": "s2",
+      "name": "Marbled Terrace",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "id": "s3",
+      "name": "Folio Hall",
+      "x": 10,
+      "y": 10
+    },
+    {
+      "id": "s4",
+      "name": "Vellum Court",
+      "x": 6,
+      "y": 14
+    },
+    {
+      "id": "s5",
+      "name": "Colophon Gate",
+      "x": 6,
+      "y": 18
+    },
+    {
+      "id": "s6",
+      "name": "Scriptorium Walk",
+      "x": 6,
+      "y": 22
+    },
+    {
+      "id": "s7",
+      "name": "Spinebridge Landing",
+      "x": 12,
+      "y": 4
+    },
+    {
+      "id": "s8",
+      "name": "Presswheel Lane",
+      "x": 12,
+      "y": 8
+    },
+    {
+      "id": "s9",
+      "name": "Quire Wharf",
+      "x": 14,
+      "y": 14
+    },
+    {
+      "id": "s10",
+      "name": "Typeset Basin",
+      "x": 14,
+      "y": 18
+    },
+    {
+      "id": "s11",
+      "name": "Inkstone Steps",
+      "x": 14,
+      "y": 20
+    },
+    {
+      "id": "s12",
+      "name": "Reading Reach",
+      "x": 12,
+      "y": 22
+    },
+    {
+      "id": "s13",
+      "name": "Proofing Yard",
+      "x": 3,
+      "y": 18
+    },
+    {
+      "id": "s14",
+      "name": "Letterpress Walk",
+      "x": 8,
+      "y": 20
+    },
+    {
+      "id": "s15",
+      "name": "Watermark Arcade",
+      "x": 12,
+      "y": 20
+    },
+    {
+      "id": "s16",
+      "name": "Galley Quay",
+      "x": 19,
+      "y": 18
+    }
+  ],
+  "segments": [
+    {
+      "from": "p1",
+      "to": "s1",
+      "line": "purple"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "line": "purple"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "line": "purple"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "line": "purple"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "line": "purple"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "line": "purple"
+    },
+    {
+      "from": "s6",
+      "to": "p4",
+      "line": "purple"
+    },
+    {
+      "from": "p2",
+      "to": "s7",
+      "line": "blue"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "line": "blue"
+    },
+    {
+      "from": "s8",
+      "to": "s3",
+      "line": "blue"
+    },
+    {
+      "from": "s3",
+      "to": "s9",
+      "line": "blue"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "line": "blue"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "line": "blue"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "line": "blue"
+    },
+    {
+      "from": "s12",
+      "to": "p5",
+      "line": "blue"
+    },
+    {
+      "from": "p6",
+      "to": "s13",
+      "line": "amber"
+    },
+    {
+      "from": "s13",
+      "to": "s5",
+      "line": "amber"
+    },
+    {
+      "from": "s5",
+      "to": "s14",
+      "line": "amber"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "line": "amber"
+    },
+    {
+      "from": "s15",
+      "to": "s10",
+      "line": "amber"
+    },
+    {
+      "from": "s10",
+      "to": "s16",
+      "line": "amber"
+    },
+    {
+      "from": "s16",
+      "to": "p3",
+      "line": "amber"
+    }
+  ]
+}
