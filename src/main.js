@@ -615,7 +615,9 @@ async function mount() {
 
   function updateChooser() {
     const available = (city.slots ?? []).filter(slot => slot.detail && !graph.byId.has(slot.id));
-    const featured = districts.find(d => city.slots?.some(slot => slot.id === d.id && slot.detail?.tier === 'showcase'));
+    // Lead with the largest showcase district; on a tie the newer sheet wins.
+    const featured = districts.filter(d => city.slots?.some(slot => slot.id === d.id && slot.detail?.tier === 'showcase'))
+      .reduce((best, d) => !best || (d.stations?.length ?? 0) >= (best.stations?.length ?? 0) ? d : best, undefined);
     const previousId = selectedLot?.id;
     selectedLot = lookupLot(previousId) ?? featured ?? districts[0] ?? available[0];
     lotSelect.replaceChildren();
