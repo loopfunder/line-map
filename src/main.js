@@ -117,6 +117,58 @@ function stationLinesMap(district) {
   return map;
 }
 
+// Reuse the half-grid search rings across every station and district redraw.
+// Build outer rings only if a crowded group exhausts the nearer positions.
+const offsetRings = new Map();
+function numberOffsets(radius) {
+  if (offsetRings.has(radius)) return offsetRings.get(radius);
+  const offsets = [];
+  for (let delta = -radius; delta <= radius; delta += 0.5) {
+    offsets.push({x:delta, y:-radius}, {x:delta, y:radius});
+    if (Math.abs(delta) < radius) offsets.push({x:-radius, y:delta}, {x:radius, y:delta});
+  }
+  offsets.sort((a,b) => (a.x*a.x + a.y*a.y) - (b.x*b.x + b.y*b.y)
+    || a.y-b.y || a.x-b.x);
+  offsetRings.set(radius, offsets);
+  return offsets;
+}
+
+// Number boxes are uniform because every detail-map label is two digits.
+// Try nearby positions first, keeping room for the glyphs and their light halo.
+function districtNumberPositions(district, linesByStation) {
+  const size = district.grid_size ?? 24;
+  const halfWidth = 0.94, halfHeight = 0.92;
+  const markers = district.stations.map(s => ({
+    x:s.x, y:s.y, radius:linesByStation.get(s.id).size >= 2 ? 1.06 : 0.79,
+  }));
+  for (const portal of district.portals) {
+    markers.push({...portalCoords(portal, size), radius:0.86});
+  }
+  const placed = [];
+  for (const station of district.stations) {
+    let position;
+    // Each published district is 24 units square. Bound work on malformed data.
+    for (let radius = 1.5; !position && radius <= Math.min(size,24); radius += 0.5) {
+      for (const delta of numberOffsets(radius)) {
+        const x = station.x + delta.x, y = station.y + delta.y;
+        if (x < halfWidth || y < halfHeight || x > size-halfWidth || y > size-halfHeight) continue;
+        if (placed.some(p => p && Math.abs(p.x-x) < 2*halfWidth && Math.abs(p.y-y) < 2*halfHeight)) continue;
+        const clear = markers.every(m => {
+          const dx = Math.max(Math.abs(m.x-x)-halfWidth, 0);
+          const dy = Math.max(Math.abs(m.y-y)-halfHeight, 0);
+          return dx*dx + dy*dy > m.radius*m.radius;
+        });
+        if (clear) {
+          position = {x,y};
+          break;
+        }
+      }
+    }
+    placed.push(position);
+  }
+  return placed;
+}
+
 function drawDistrictInto(group, district, {
   ox = 0,
   oy = 0,
@@ -202,6 +254,9 @@ function drawDistrictInto(group, district, {
     }
   }
 
+  const numbers = showGrid && showLabels ? districtNumberPositions(district, linesByStation) : null;
+  const leaderLayer = numbers ? svgEl('g', {'aria-hidden':'true', 'pointer-events':'none'}) : null;
+  if (leaderLayer) group.append(leaderLayer);
   // Draw stations.
   for (const [index, s] of district.stations.entries()) {
     const sk = stationKey(district.id, s.id);
@@ -218,6 +273,11 @@ function drawDistrictInto(group, district, {
 
     if (onStationClick && index % 3 === 0) node.classList.add('named-stop');
 
+    const number = numbers?.[index];
+    if (number && Math.hypot(number.x-s.x, number.y-s.y) > 2.4) {
+      leaderLayer.append(svgEl('line', {x1:ox+s.x, y1:oy+s.y, x2:ox+number.x, y2:oy+number.y,
+        stroke:'#545047', 'stroke-width':0.09, 'pointer-events':'none'}));
+    }
     if (isTransfer) {
       node.append(svgEl('circle', {
         cx: ox + s.x,
@@ -246,9 +306,11 @@ function drawDistrictInto(group, district, {
       const anchor = s.x <= 4 ? 'start' : s.x >= gs - 4 ? 'end' : 'middle';
       const labelX = anchor === 'start' ? ox + s.x - 0.3 : anchor === 'end' ? ox + s.x + 0.3 : ox + s.x;
       node.append(svgEl('text', {
-        x: labelX,
-        y: labelY,
-        'text-anchor': anchor,
+        x: number ? ox+number.x : labelX,
+        y: number ? oy+number.y+0.4 : labelY,
+        'text-anchor': number ? 'middle' : anchor,
+        textLength: number ? 1.42 : undefined,
+        lengthAdjust: number ? 'spacingAndGlyphs' : undefined,
         fill: '#141414',
         stroke: '#fdfbf6',
         'stroke-width': 0.38,

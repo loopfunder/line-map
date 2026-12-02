@@ -26,9 +26,52 @@ async function assertTracks(page, district) {
   assert.equal(await group.locator('.map-credit').textContent(), 'Placed by ' + district.author);
 }
 
+// Two rows of legally spaced stops. Sequential SVG painting used to hide
+// the lower row's numbers beneath markers on the upper row.
+async function checkNumberedStops(browser, width) {
+  const fixture = {
+    id:'d001', title:'Spacing study', grid_x:0, grid_y:0, grid_size:24,
+    stations:[[8,12],[8,10],[10,10],[10,12],[12,12],[12,10],[14,10]]
+      .map(([x,y], i) => ({id:'s'+(i+1), name:'Stop '+(i+1), x,y})),
+    portals:[],
+    segments:Array.from({length:6}, (_,i) => ({from:'s'+(i+1), to:'s'+(i+2), line:i<3?'red':'teal'})),
+  };
+  const page = await atlasPage(browser, {width, index:route => route.fulfill({json:{...index,districts:[fixture]}})});
+  try {
+    await page.goto(base+'#d001');
+    const map = page.locator('#district-map svg');
+    await map.waitFor();
+    const labels = map.locator('text');
+    assert.deepEqual(await labels.allTextContents(), await page.locator('#station-list .station-number').allTextContents());
+    assert.deepEqual(await map.locator('g title').allTextContents(), fixture.stations.map(s=>s.name));
+    const conflicts = await map.evaluate(svg => {
+      const markers = [...svg.querySelectorAll('circle')].map(circle => ({
+        x:circle.cx.baseVal.value, y:circle.cy.baseVal.value,
+        radius:circle.r.baseVal.value + Number(circle.getAttribute('stroke-width'))/2,
+      }));
+      const boxes = [...svg.querySelectorAll('text')].map(text => text.getBBox());
+      const conflicts = [];
+      boxes.forEach((b,i) => {
+        for (const [j,m] of markers.entries()) {
+          const dx = Math.max(b.x-m.x, m.x-b.x-b.width, 0);
+          const dy = Math.max(b.y-m.y, m.y-b.y-b.height, 0);
+          if (Math.hypot(dx,dy) < m.radius) conflicts.push([i+1,'marker',j+1]);
+        }
+        for (const [j,c] of boxes.slice(0,i).entries()) {
+          if (b.x < c.x+c.width && c.x < b.x+b.width && b.y < c.y+c.height && c.y < b.y+b.height)
+            conflicts.push([i+1,'label',j+1]);
+        }
+      });
+      return conflicts;
+    });
+    assert.deepEqual(conflicts,[], 'station numbers must remain clear of markers and other numbers');
+  } finally { await page.close(); }
+}
+
 for (const width of [375,1440]) {
   const browser = await openBrowser();
   try {
+    await checkNumberedStops(browser, width);
     let current = previous;
     const page = await atlasPage(browser, {width, index:route => route.fulfill({json:current}),
       remote:(route,url) => url.searchParams.get('action') === 'activity'
