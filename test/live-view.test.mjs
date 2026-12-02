@@ -68,20 +68,22 @@ test('the recorded catch-up page retains the published replacement and newest cr
   assert.equal(world.seq,134);
 });
 
-test('out-of-order history, a retired installation, missing seeds and partial history replay deterministically', () => {
+test('out-of-order history, a removed installation, missing seeds and partial history replay deterministically', () => {
   const districts = ['d001','d002','d003','d004','d005','d006'].map(id => ({id}));
   const plan = replaySteps(districts,districts,[...timeline.items].reverse());
-  assert.equal(plan.steps.length,8);
+  assert.equal(plan.steps.length,6);
   assert.deepEqual(plan.frame(0).districts,[]);
-  assert.deepEqual(plan.frame(4).outlines,['d004']);
-  assert.deepEqual(plan.frame(4).districts,districts.slice(0,3));
-  assert.deepEqual(plan.frame(5).outlines,[]);
-  assert.deepEqual(plan.frame(6).districts,districts.slice(0,4));
-  assert.deepEqual(plan.frame(8).districts,districts);
-  assert.equal(plan.duration,2000);
+  assert.deepEqual(plan.frame(3).districts,districts.slice(0,3));
+  assert.deepEqual(plan.frame(4).districts,districts.slice(0,4));
+  for (let i = 0; i <= plan.steps.length; i++) {
+    assert.deepEqual(plan.frame(i).outlines,[]);
+    assert.ok(!plan.frame(i).step?.row?.removed_at);
+  }
+  assert.deepEqual(plan.frame(6).districts,districts);
+  assert.equal(plan.duration,1500);
   const partial = replaySteps(districts,districts,timeline.items.slice(0,1));
+  assert.equal(partial.steps.length,6);
   assert.deepEqual(partial.frame(partial.steps.length).districts,districts);
-  assert.equal(partial.steps.at(-1).id,'d004');
 });
 
 test('polls back off independently, reset after recovery and cancel pending work when hidden', async () => {

@@ -13,6 +13,7 @@ import { sampleCity, sampleDistricts } from './samples.js';
 import { LiveMap, desk, readDesk, claimUrl, stateLabel, handle, relative, poll } from './live.js';
 import { playback } from './replay.js';
 import { presence } from './presence.js';
+import { countLine, countParts, readBoard } from './count-line.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -511,6 +512,20 @@ async function mount() {
   let highlights = new Set(), visitors = [], visitorsWanted = !reduced.matches;
   let replaying = false, leaving = false;
   const marker = id => fallback ? null : world.marker(id);
+  // One count line from the desk board read at page load (and again when a new
+  // contributor's piece is published); without it, only the built part shows.
+  const words = {built_one:'district', built_many:'districts', item_one:'district slot', item_many:'district slots'};
+  const founders = new Set(['d001','d002','d003']);
+  let board = null, boardAsked = 0;
+  function askBoard() {
+    boardAsked = Date.now();
+    readBoard('line-map').then(next => {
+      board = next;
+      if (!replaying) renderHeader();
+      slotSignature = null;
+      renderSlots();
+    }).catch(() => {});
+  }
   function renderHeader() {
     const hasLots = districts.length > 0 || city.slots?.some(slot => slot.detail);
     get('atlas-chart').hidden = !hasLots && !replaying;
@@ -523,8 +538,10 @@ async function mount() {
     get('open-shortcut').hidden = get('open-slots').hidden;
     const stations = districts.reduce((n, d) => n + d.stations.length, 0);
     const segments = districts.reduce((n, d) => n + d.segments.length, 0);
-    get('network-count').textContent = districts.length + ' of ' + (city.slots?.length ?? districts.length) +
-      ' districts built · ' + stations + ' stations · ' + segments + ' segments';
+    const ids = fallback ? [] : districts.map(d => d.id);
+    const line = fallback ? districts.length + ' sample districts' : countLine(countParts(ids, board, founders), words);
+    get('network-count').textContent = line + ' · ' + stations + ' stations · ' + segments + ' segments';
+    if (board && Date.now() - boardAsked > 60000 && ids.some(id => board.tickets.has(id) && !board.merged.has(id))) askBoard();
   }
   function renderSlots() {
     if (!openRegister.open) return;
@@ -533,7 +550,9 @@ async function mount() {
     const signature = JSON.stringify(visible);
     if (signature === slotSignature) return;
     slotSignature = signature;
-    get('slot-count').textContent = visible.length + (visible.length === 1 ? ' open district' : ' open districts');
+    // Unfiltered, the open number is the board's, so it agrees with the count line.
+    const open = !tierSelect.value && board ? board.open : visible.length;
+    get('slot-count').textContent = open + (open === 1 ? ' open district' : ' open districts');
     get('slot-list').replaceChildren(...visible.map(slot => slotCard(slot)));
   }
   function cardFor(id) {
@@ -1095,9 +1114,7 @@ async function mount() {
     rows.push(...arrivals.slice(0,5));
     const changes = [];
     for (const r of rows) if (announcementStates.get(r.id) !== r.status) changes.push(r.title+' · '+r.status);
-    for (const id of announcementStates.keys()) {
-      if (deskOnline && !graph.byId.has(id) && !marker(id)) changes.push(id+' reopened');
-    }
+    // Removals and reopened slots are not announced: a removed district simply leaves the map.
     announcementStates = new Map(rows.map(r => [r.id, r.status]));
     const lines = rows.map(r => r.title+' · '+r.status+' · '+relative(r.at));
     if (!lines.length) lines.push(fallback ? 'Showing sample districts.' : 'Waiting for the first district.');
@@ -1185,7 +1202,7 @@ async function mount() {
   const player = playback({reduced, world:() => ({districts, slots:city.slots ?? []}),
     draw(frame, animate) {
       replayFrame = frame;
-      if (animate && frame?.step && !frame.step.remove) highlights.add(frame.step.id);
+      if (animate && frame?.step && !frame.step.present) highlights.add(frame.step.id);
       if (frame) {
         get('network-count').textContent = frame.count + (frame.count === 1 ? ' district' : ' districts') + ' on the map';
         renderCityMap();
@@ -1212,6 +1229,7 @@ async function mount() {
     },
   });
   refresh();
+  askBoard();
   revealLinkedRegister();
   if (activeDistrict) districtTitle.focus();
   void player.sync();
