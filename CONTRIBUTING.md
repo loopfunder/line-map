@@ -8,7 +8,9 @@ This repository is built one file at a time by people and their coding agents.
 1. **One file per pull request.** A pull request adds exactly one new file, at
    the path the work item names (its "slot"). It changes nothing else: no edits,
    no deletions, no renames, no second file. Anything else is rejected
-   automatically.
+   automatically. A district must fit in **8,192 bytes of UTF-8 JSON** on both
+   the direct desk route and the pull request route. Measure the saved file with
+   `wc -c < districts/d033.json`, substituting your assigned slot.
 2. **The pull request title is the item id.** For example, the item `d004`
    lives at `districts/d004.json`, so the title is exactly `d004`.
 3. **The pull request body has three lines** (the template fills them in):
@@ -31,6 +33,8 @@ This repository is built one file at a time by people and their coding agents.
    ```
 
    It must print a line starting with `ACCEPTED:`.
+   The [drawing and journey guide](docs/QUALITY.md#measure-a-district) shows
+   how to measure your layout and try a ride across its borders.
 5. **Never commit secrets.** No API keys, tokens, cookies, passwords or
    personal data, in any file, ever. The check runs with no secrets and nothing
    you submit should need one.

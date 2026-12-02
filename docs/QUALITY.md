@@ -53,6 +53,57 @@ node --test tools/desk-check/test/quality.test.mjs
 
 The trusted base checkout records the original six IDs, byte digests and old limits in [the legacy ledger](../desk/legacy.json). Only publication rechecks of matching archived files receive those original limits. All six drawings remain references for new submissions. A reopened slot uses its current floor.
 
+## Measure a district
+
+Run this from the repository root after the local check passes. Replace `d033` with your slot. Start from a current checkout with just your own district added so the other drawings are the ones riders can already visit.
+
+```sh
+node --input-type=module - d033 <<'JS'
+import { readFileSync } from 'node:fs';
+import { loadExisting, loadSpec } from './tools/desk-check/district.mjs';
+import { trackDistance, trackProfile } from './tools/desk-check/lib/track-profile.mjs';
+
+const id = process.argv[2];
+const { stations, segments } = JSON.parse(readFileSync(`districts/${id}.json`, 'utf8'));
+const spec = loadSpec('desk/items', id);
+const profile = trackProfile(stations, segments);
+const circuits = segments.length - stations.length - spec.portals.length + 1;
+console.log(`Span ${profile.width} × ${profile.height}, axes ${profile.axes}, circuits ${circuits}`);
+const peers = loadExisting('districts', 'desk/items', { skipName: `${id}.json` });
+const distances = peers.map(peer => ({ id: peer.id, percent: trackDistance(profile, peer.profile) }));
+const [nearest] = distances.sort((a, b) => a.percent - b.percent);
+if (nearest) console.log(`Nearest built drawing: ${nearest.id} at ${nearest.percent.toFixed(2)}%`);
+JS
+```
+
+When Folio Basin joined the map at d033, its stations spanned 16 × 18 units on four axes with one circuit. The nearest of nine other built drawings was d028 at 25.82%. A later district may become the nearest. The local check also compares your drawing to the Harbor Point format example.
+
+## Try a journey through two neighbours
+
+Use the viewer’s route planner to check that a rider can cross both borders. This example reads the three district files and their assigned portal coordinates. For your own route, substitute your district and its neighbours in `ids`, then choose station IDs from the two neighbours’ files.
+
+```sh
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+import { loadSpec } from './tools/desk-check/district.mjs';
+import { buildCityGraph, findRoute } from './src/network.js';
+
+const ids = ['d002', 'd033', 'd021'];
+const districts = ids.map(id => ({
+  ...JSON.parse(readFileSync(`districts/${id}.json`, 'utf8')),
+  ...loadSpec('desk/items', id),
+}));
+const graph = buildCityGraph(districts);
+for (const [from, to] of [['d002:s6', 'd021:s1'], ['d002:s5', 'd021:s9']]) {
+  const route = findRoute(graph, from, to);
+  if (!route) throw new Error(`No journey from ${from} to ${to}`);
+  console.log(from, to, route.districts.join(' → '), `${route.stops} hops, ${route.transfers} changes`);
+}
+JS
+```
+
+Both trips cross Grand Central → Folio Basin → Library Margin Courts. Canal Steps to Index Lantern takes seven hops on Civic. South Plaza to Atlas Gallery takes eight on Harbor. Each trip has zero changes.
+
 ## Your name beside a district’s subway map
 
 The stitched rail map shows your public handle beside the accepted district whose stations visitors can route through. The credit stays with that district tile and appears on your contributor page.
