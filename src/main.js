@@ -340,7 +340,7 @@ function slotCard(slot, row = null, selected = false) {
   copy.append(
     el('p', 'card-kicker', `${slot.id} · cell (${slot.grid_x}, ${slot.grid_y})`),
     el('h3', 'card-title', slot.title),
-    el('p', 'slot-effort', `${detail.tier} · ${effort.minutes} min · ${effort.model} compute`),
+    el('p', 'slot-effort', `${detail.tier} · ${effort.minutes} min · ${effort.model} effort`),
     el('p', 'slot-summary', detail.summary),
   );
   const requirements = el('details', 'slot-brief');
