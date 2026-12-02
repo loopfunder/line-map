@@ -148,15 +148,20 @@ from the project directory. Capture also uses an installed ffmpeg executable.
 node --test test/live-view.test.mjs
 node tools/check-live-view.mjs
 node tools/check-sheet-view.mjs
+node tools/check-labels.mjs
 node tools/make-replay.mjs --recorded
 ```
 
-All three headless tools accept `--driver /path/to/playwright`, `--browser /path/to/chromium`
+All four headless tools accept `--driver /path/to/playwright`, `--browser /path/to/chromium`
 and `--single-process` for an existing headless shell. Pass `--site /path/to/site`
 to exercise an assembled Pages directory. They load the Pages file
 layout under `/line-map/` in an isolated browser context. Interaction checks use
 recorded public reads and a fake presence channel. The sheet check compares actual track endpoints and credits for
 d015, d021 and d028 and follows a selected sheet through publication and removal.
+The label check centres every built district at 375 and 1440 px and measures the
+station names the browser draws: none may overlap another name, the district name
+or a station marker, and every interchange and terminus must be named. Set
+`LINE_MAP_PLAYWRIGHT=/path/to/playwright` to run it as part of `npm test`.
 The capture writes `shots/art-history.webm` and `shots/art-history.jpg`.
 With `--recorded` it uses the recorded timeline and the public Git addition dates
 for districts missing from that recording. Run it with the matching index and

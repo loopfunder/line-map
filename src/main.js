@@ -14,8 +14,44 @@ import { LiveMap, desk, readDesk, claimUrl, stateLabel, handle, relative, poll }
 import { playback } from './replay.js';
 import { presence } from './presence.js';
 import { countLine, countParts, readBoard } from './count-line.js';
+import { placeStationLabels, districtTag, LABEL_SIZE, LABEL_WEIGHT } from './labels.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Real font metrics from a canvas in the map's own font, measured at the very
+// size the map draws (system fonts change their spacing with size), in map
+// units. Results are cached per name, so a redraw does no new measuring.
+let metricsContext = null;
+const measured = new Map();
+function measureLabel(text, size, weight) {
+  const key = weight + '|' + size + '|' + text;
+  let metrics = measured.get(key);
+  if (!metrics) {
+    metricsContext ??= document.createElement('canvas').getContext('2d');
+    metricsContext.font = weight + ' ' + size + 'px system-ui, sans-serif';
+    const m = metricsContext.measureText(text);
+    // The font's own line box, as the drawn text's box reports it.
+    metrics = {width:m.width, ascent:m.fontBoundingBoxAscent || size * 0.97, descent:m.fontBoundingBoxDescent || size * 0.24};
+    if (!(m.width > 0)) {
+      // A browser that will not measure tiny canvas text: scale a large
+      // measurement and allow the wider spacing small system text uses.
+      metricsContext.font = weight + ' 100px system-ui, sans-serif';
+      metrics.width = metricsContext.measureText(text).width * size / 100 * 1.25;
+    }
+    measured.set(key, metrics);
+  }
+  return metrics;
+}
+// One layout per district object: the same data always gives the same names.
+const labelLayouts = new WeakMap();
+function cityLabels(district) {
+  let layout = labelLayouts.get(district);
+  if (!layout) {
+    layout = placeStationLabels(district, measureLabel);
+    labelLayouts.set(district, layout);
+  }
+  return layout;
+}
 
 function isDistrictId(id) {
   return typeof id === 'string' && /^d[0-9]{3}$/.test(id)
@@ -256,6 +292,7 @@ function drawDistrictInto(group, district, {
   }
 
   const numbers = showGrid && showLabels ? districtNumberPositions(district, linesByStation) : null;
+  const names = !showGrid && showLabels ? cityLabels(district) : null;
   const leaderLayer = numbers ? svgEl('g', {'aria-hidden':'true', 'pointer-events':'none'}) : null;
   if (leaderLayer) group.append(leaderLayer);
   // Draw stations.
@@ -272,7 +309,13 @@ function drawDistrictInto(group, district, {
       ? { class: 'map-station-node', tabindex: '0', role: 'button', 'data-station-key': sk, 'aria-label': `${s.name} in ${district.title}` }
       : {class:showDistrictTag ? 'atlas-station' : undefined});
 
-    if (onStationClick && index % 3 === 0) node.classList.add('named-stop');
+    const name = names?.get(s.id);
+    if (onStationClick && name?.shown) node.classList.add('named-stop');
+    if (name?.leader) {
+      const [a, b] = name.leader;
+      node.append(svgEl('line', {class:'label-leader', x1:ox + a.x, y1:oy + a.y, x2:ox + b.x, y2:oy + b.y,
+        stroke:'#545047', 'stroke-width':0.11, 'pointer-events':'none'}));
+    }
 
     const number = numbers?.[index];
     if (number && Math.hypot(number.x-s.x, number.y-s.y) > 2.4) {
@@ -307,20 +350,20 @@ function drawDistrictInto(group, district, {
       const anchor = s.x <= 4 ? 'start' : s.x >= gs - 4 ? 'end' : 'middle';
       const labelX = anchor === 'start' ? ox + s.x - 0.3 : anchor === 'end' ? ox + s.x + 0.3 : ox + s.x;
       node.append(svgEl('text', {
-        x: number ? ox+number.x : labelX,
-        y: number ? oy+number.y+0.4 : labelY,
-        'text-anchor': number ? 'middle' : anchor,
+        x: number ? ox+number.x : name ? ox + name.x : labelX,
+        y: number ? oy+number.y+0.4 : name ? oy + name.y : labelY,
+        'text-anchor': number ? 'middle' : name ? name.anchor : anchor,
         textLength: number ? 1.42 : undefined,
         lengthAdjust: number ? 'spacingAndGlyphs' : undefined,
         fill: '#141414',
         stroke: '#fdfbf6',
         'stroke-width': 0.38,
         'paint-order': 'stroke',
-        'font-size': showGrid ? 1.15 : 1.02,
-        'font-weight': isTransfer || isRoute ? 700 : 550,
+        'font-size': showGrid ? 1.15 : name ? LABEL_SIZE : 1.02,
+        'font-weight': isTransfer || isRoute || name ? LABEL_WEIGHT : 550,
         'font-family': 'system-ui, sans-serif',
         opacity: dimmed ? 0.35 : 1,
-      }, showGrid ? String(index + 1).padStart(2, '0') : s.name));
+      }, showGrid ? String(index + 1).padStart(2, '0') : name ? name.text : s.name));
     }
 
     if (onStationClick) {
@@ -338,7 +381,7 @@ function drawDistrictInto(group, district, {
       'font-size': 1.55, 'font-weight': 700, 'font-family': 'system-ui, sans-serif',
       stroke: '#fdfbf6', 'stroke-width': 0.65, 'stroke-linejoin': 'round',
       'paint-order': 'stroke', 'pointer-events': 'none',
-    }, district.title.length > 18 ? `${district.title.slice(0, 17)}…` : district.title));
+    }, districtTag(district.title)));
   }
 }
 
