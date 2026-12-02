@@ -1,0 +1,40 @@
+{
+  "id": "d027",
+  "title": "Folded Roof Exchange",
+  "author_note": "Harbor runs straight between the northern roofs and Midtown. Gold crosses at Roofline Cross. The Park local folds around the western rain courts and meets both trunks.",
+  "stations": [
+    { "id": "s1", "name": "Gutterlight Hall", "x": 12, "y": 6 },
+    { "id": "s2", "name": "Rafter Walk", "x": 12, "y": 10 },
+    { "id": "s3", "name": "Clerestory Steps", "x": 12, "y": 14 },
+    { "id": "s4", "name": "Roofline Cross", "x": 12, "y": 18 },
+    { "id": "s5", "name": "Dry Eaves Gate", "x": 12, "y": 22 },
+    { "id": "s6", "name": "West Canopy Doors", "x": 4, "y": 18 },
+    { "id": "s7", "name": "Rain Chain Court", "x": 8, "y": 18 },
+    { "id": "s8", "name": "East Lantern Loft", "x": 16, "y": 14 },
+    { "id": "s9", "name": "Glazed Arch Gate", "x": 20, "y": 18 },
+    { "id": "s10", "name": "Folded Roof Walk", "x": 8, "y": 2 },
+    { "id": "s11", "name": "Slate Fin Court", "x": 4, "y": 6 },
+    { "id": "s12", "name": "Copper Gutter Yard", "x": 4, "y": 12 },
+    { "id": "s13", "name": "Drip Garden", "x": 8, "y": 16 }
+  ],
+  "segments": [
+    { "from": "p1", "to": "s1", "line": "blue" },
+    { "from": "s1", "to": "s2", "line": "blue" },
+    { "from": "s2", "to": "s3", "line": "blue" },
+    { "from": "s3", "to": "s4", "line": "blue" },
+    { "from": "s4", "to": "s5", "line": "blue" },
+    { "from": "s5", "to": "p3", "line": "blue" },
+    { "from": "p4", "to": "s6", "line": "amber" },
+    { "from": "s6", "to": "s7", "line": "amber" },
+    { "from": "s7", "to": "s4", "line": "amber" },
+    { "from": "s4", "to": "s8", "line": "amber" },
+    { "from": "s8", "to": "s9", "line": "amber" },
+    { "from": "s9", "to": "p2", "line": "amber" },
+    { "from": "s1", "to": "s10", "line": "green" },
+    { "from": "s10", "to": "s11", "line": "green" },
+    { "from": "s11", "to": "s12", "line": "green" },
+    { "from": "s12", "to": "s13", "line": "green" },
+    { "from": "s13", "to": "s7", "line": "green" },
+    { "from": "s7", "to": "s3", "line": "green" }
+  ]
+}
