@@ -36,6 +36,7 @@
           <p class="folio">Field guide <i></i> Imaginary transit</p>
           <h1 id="site-title" tabindex="-1">Line Map<span aria-hidden="true">.</span></h1>
           <p class="intro">A railway for a city that doesn’t exist. Strangers and their AI agents build it together, one connected district at a time.</p>
+          <a class="contribute" href="https://loopfunder.com/help-build/line-map">Add a district with your agent ↗</a>
           <div id="sheet-controls" hidden>
             <label class="folio" for="lot-select">Locate a district</label>
             <select id="lot-select"></select>
@@ -107,21 +108,26 @@
       </section>
 
       <section class="directory" aria-labelledby="directory-heading">
-        <p class="folio">Fig. 02 / District register</p><h2 id="directory-heading">District sheets</h2>
-        <figure class="plate"><img src="./src/atlas.jpg" width="820" height="546" alt="Illustration of an imaginary railway winding from the mountains to the sea."><figcaption>Plate 01 <i></i> City study</figcaption></figure>
-        <ul class="district-list" id="district-list"></ul>
+        <details id="district-register">
+          <summary><h2 id="directory-heading">District sheets</h2></summary>
+          <figure class="plate"><img src="./src/atlas.jpg" width="820" height="546" alt="Illustration of an imaginary railway winding from the mountains to the sea."><figcaption>Plate 01 <i></i> City study</figcaption></figure>
+          <ul class="district-list" id="district-list"></ul>
+        </details>
       </section>
 
       </div>
       <section class="directory" id="open-slots" aria-labelledby="slot-heading" hidden>
-        <div class="slot-heading"><h2 id="slot-heading">Open districts</h2>
-          <label>District tier <select id="slot-tier">
-            <option value="">All tiers</option><option value="starter">Starter</option>
-            <option value="standard">Standard</option><option value="showcase">Showcase</option>
-          </select></label>
-        </div>
-        <p id="slot-count" class="card-stats" role="status"></p>
-        <ul class="slot-list" id="slot-list"></ul>
+        <details id="open-register">
+          <summary><h2 id="slot-heading">Open districts</h2></summary>
+          <div class="slot-heading">
+            <label>District tier <select id="slot-tier">
+              <option value="">All tiers</option><option value="starter">Starter</option>
+              <option value="standard">Standard</option><option value="showcase">Showcase</option>
+            </select></label>
+          </div>
+          <p id="slot-count" class="card-stats" role="status"></p>
+          <ul class="slot-list" id="slot-list"></ul>
+        </details>
       </section>
     </section>
 

@@ -420,6 +420,8 @@ async function mount() {
   const cityMapDesc = get('city-map-description');
   const legend = get('line-legend');
   const districtList = get('district-list');
+  const districtRegister = get('district-register');
+  const openRegister = get('open-register');
   const fromSelect = get('route-from');
   const toSelect = get('route-to');
   const routeResult = get('route-result');
@@ -463,6 +465,7 @@ async function mount() {
       ' districts built · ' + stations + ' stations · ' + segments + ' segments';
   }
   function renderSlots() {
+    if (!openRegister.open) return;
     const visible = (city.slots ?? []).filter(slot => slot.detail && !graph.byId.has(slot.id) && !marker(slot.id)
       && (!tierSelect.value || slot.detail.tier === tierSelect.value));
     const signature = JSON.stringify(visible);
@@ -492,6 +495,15 @@ async function mount() {
     selectedSlot = null;
   });
   tierSelect.addEventListener('change', renderSlots);
+  openRegister.addEventListener('toggle', renderSlots);
+  get('open-shortcut').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openRegister.open = true;
+    renderSlots();
+    location.hash = 'open-slots';
+    openRegister.querySelector('summary').focus();
+  });
 
   // Populate line legend.
   legend.replaceChildren(...LINE_ORDER.map((key) => {
@@ -881,7 +893,17 @@ async function mount() {
       input.select();
     }
   });
-  let fromCover = false;
+  let fromCover = false, registerOrigin, registerVersion;
+  districtList.addEventListener('click', event => {
+    const entry = event.target.closest('a.district-link');
+    if (entry) registerOrigin = entry.hash;
+  });
+  function renderDistrictRegister() {
+    if (!districtRegister.open || registerVersion === worldSignature) return;
+    registerVersion = worldSignature;
+    districtList.replaceChildren(...districts.map(d => districtCard(d, fallback).card));
+  }
+  districtRegister.addEventListener('toggle', renderDistrictRegister);
   inspect.addEventListener('click', () => { fromCover = true; });
   function route(focus = true) {
     const previous = activeDistrict;
@@ -892,15 +914,17 @@ async function mount() {
     document.title = activeDistrict ? `${activeDistrict.title} · Line Map` : 'Line Map';
 
     if (!activeDistrict) {
-      const cards = districts.map((d) => districtCard(d, fallback));
-      districtList.replaceChildren(...cards.map(({ card }) => card));
+      renderDistrictRegister();
       updateRoute();
       const targetSlot = location.hash.slice(1);
       if (targetSlot && !replaying && !dialog.open && !fallback) cardFor(targetSlot);
       if (previous && focus && !dialog.open) {
-        const prevLink = cards[districts.findIndex(d => d.id === previous.id)]?.link;
-        (fromCover ? inspect : prevLink ?? get('site-title')).focus();
+        const cardLink = registerOrigin && districtRegister.open
+          ? districtList.querySelector('a[href="' + registerOrigin + '"]') : null;
+        const mapLink = citySvg?.querySelector('[data-built="' + previous.id + '"] a');
+        (fromCover ? inspect : cardLink || mapLink || get('site-title')).focus();
         fromCover = false;
+        registerOrigin = null;
       }
       return;
     }
@@ -915,7 +939,13 @@ async function mount() {
     window.location.hash = '';
   }
 
-  window.addEventListener('hashchange', route);
+  function revealLinkedRegister() {
+    if (location.hash === '#open-slots' && !get('open-slots').hidden) openRegister.open = true;
+  }
+  window.addEventListener('hashchange', () => {
+    route();
+    revealLinkedRegister();
+  });
   get('back').addEventListener('click', backToMap);
   get('prev-district').addEventListener('click', () => {
     if (!activeDistrict || districts.length <= 1) return backToMap();
@@ -1118,6 +1148,7 @@ async function mount() {
     },
   });
   refresh();
+  revealLinkedRegister();
   if (activeDistrict) districtTitle.focus();
   void player.sync();
   syncLive();

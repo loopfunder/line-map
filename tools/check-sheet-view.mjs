@@ -44,6 +44,14 @@ for (const width of [375,1440]) {
     const camera = () => map.getAttribute('viewBox');
     await chooser.waitFor();
     assert.equal(await page.evaluate(() => scrollY),0);
+    const contribute = page.locator('.cover a[href="https://loopfunder.com/help-build/line-map"]');
+    assert.equal(await contribute.count(), 1, 'the first screen links directly to adding a district');
+    assert.ok((await contribute.boundingBox()).y < (width === 375 ? 812 : 1000));
+    assert.equal(await page.locator('#district-register').evaluate(el => el.open), false);
+    assert.equal(await page.locator('#open-register').evaluate(el => el.open), false);
+    assert.equal(await page.locator('#district-list li, #slot-list li').count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight < innerHeight * 4));
+
     const rect = await map.boundingBox();
     assert.ok(rect.y >= 0 && rect.y + Math.min(rect.height,180) < (width===375 ? 812 : 1000), 'opening map is in the first viewport');
     assert.equal(await chooser.inputValue(), 'd001');
@@ -125,6 +133,7 @@ for (const width of [375,1440]) {
     await page.locator('#slot-dialog button').click();
     await page.locator('#open-shortcut').click();
     await page.waitForFunction(()=>location.hash==='#open-slots');
+    assert.ok(await page.locator('#open-register > summary').evaluate(el => el === document.activeElement));
     for (const tier of ['starter','standard','showcase']) {
       await page.locator('#slot-tier').selectOption(tier);
       const cards = await page.locator('#slot-list .slot-effort').allTextContents();
@@ -157,6 +166,7 @@ for (const width of [375,1440]) {
     await stage.press('+');
     assert.notEqual(await camera(),beforeKey);
     await stage.press('-');
+    await page.locator('#district-register > summary').press('Enter');
     const card = page.locator('#district-list a[href="#d001"]');
     await card.click();
     await page.locator('#district-view').waitFor();
@@ -166,12 +176,16 @@ for (const width of [375,1440]) {
     await page.waitForFunction(()=>location.hash==='#d001');
     await page.keyboard.press('Escape');
     await chooser.waitFor();
+    assert.ok(await card.evaluate(el => el === document.activeElement));
     assert.equal(await page.locator('footer .join').getAttribute('href'),'https://loopfunder.com/help-build/line-map');
     assert.deepEqual(await page.locator('footer nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
       ['./LICENSE','./LICENSE-DISTRICTS','https://github.com/loopfunder/line-map']);
     assert.equal(await page.locator('.imprint').getAttribute('href'),'./');
     assert.equal(await page.locator('.skip').getAttribute('href'),'#content');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+    await page.goto(base + '#open-slots');
+    await page.locator('#slot-list .slot-join').first().waitFor();
+    assert.ok(await page.locator('#open-register').evaluate(el => el.open));
     assert.deepEqual(errors,[]);
     console.log(width + ' px passed · chooser, publication, credits, tracks, camera, detail and replay');
   } finally {await browser.close();}

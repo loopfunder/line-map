@@ -76,7 +76,7 @@ for (const width of [375,1440]) {
       assert.equal(await dialog.locator('h3').innerText(),info.title);
       assert.equal(await dialog.locator('.slot-effort').textContent(),info.detail.tier+' · '+info.detail.effort.minutes+' min · '+info.detail.effort.model+' compute');
       assert.equal(await dialog.locator('a.slot-join').getAttribute('href'),'https://loopfunder.com/help-build/line-map?claim='+id);
-      assert.ok(await dialog.locator('img').evaluate(img=>img.complete && img.naturalWidth>0));
+      assert.ok(await dialog.locator('img').evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
       await fit(); await page.keyboard.press('Escape');
       assert.equal(await target.evaluate(el=>el===document.activeElement),true);
     }
@@ -120,7 +120,17 @@ for (const width of [375,1440]) {
     await page.locator('#back').click();
     await page.locator('#city-map').waitFor();
     await state(null,'removed'); assert.equal(await page.locator('[data-built="d007"]').count(),0);
-    current=published;await advance(15100);
+    current=published;
+    // Observe the published deletion before simulating the outage. The activity
+    // feed already hid d007, so an empty map cell cannot acknowledge this read.
+    const deletionRead = page.waitForResponse(async response => {
+      if (!response.url().endsWith('/districts/index.json') || !response.ok()) return false;
+      const index = await response.json();
+      return !index.districts.some(d => d.id === addition.id);
+    });
+    await advance(15100);
+    await deletionRead;
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(done)));
     deskOffline=true;indexOffline=true;await advance(15100);
     assert.deepEqual(await built(),published.districts.map(d=>d.id));
     indexOffline=false;current={...published,districts:[...published.districts,addition]};
@@ -166,6 +176,7 @@ for (const width of [375,1440]) {
     await page.locator('#back-live').click();
     await page.locator('#people-toggle').click();
     await page.waitForFunction(()=>document.querySelector('#people-toggle').getAttribute('aria-pressed')==='false');
+    await page.locator('#open-shortcut').click();
     const actualOpen=actual.city.slots.filter(s=>!actual.districts.some(d=>d.id===s.id));
     assert.deepEqual(await page.locator('#slot-list a.slot-join').evaluateAll(links=>links.map(a=>a.href)),
       actualOpen.map(s=>'https://loopfunder.com/help-build/line-map?claim='+s.id));

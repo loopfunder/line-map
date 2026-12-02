@@ -595,6 +595,24 @@ button:hover { border-color: var(--ink); box-shadow: none; }
   gap: clamp(1.2rem, 3vw, 2.75rem);
 }
 .cover-copy { padding-top: .6rem; }
+.contribute {
+  display: inline-block;
+  justify-self: start;
+  grid-column: 1 / -1;
+  margin: 0 0 .85rem;
+  padding: .55rem .85rem;
+  color: #fff9e9;
+  background: #193d3b;
+  font-weight: 650;
+  text-decoration: none;
+}
+.contribute:hover { text-decoration: underline; }
+.directory > details > summary {
+  padding: .75rem 0;
+  border-top: 1px solid var(--rule);
+  cursor: pointer;
+}
+.directory > details > summary h2 { display: inline; margin: 0 .3rem; }
 .cover h1 { font-size: clamp(3.8rem, 5vw, 4.5rem); }
 #sheet-controls { padding-block: 1rem .3rem; border-top: 1px solid var(--rule); }
 #sheet-controls label { display: block; }
@@ -620,7 +638,7 @@ button:hover { border-color: var(--ink); box-shadow: none; }
 .chart .line-legend { padding-top: 0; border: 0; }
 .map-toolbar { gap: .25rem; }
 .map-toolbar button { padding-inline: .6rem; }
-.plate { float: right; margin: -4.4rem 0 .8rem 1rem; width: 10rem; }
+.plate { margin: 0 0 .8rem; width: 10rem; }
 .plate img { height: 3.8rem; }
 .plate figcaption { font-size: .5rem; left: .4rem; bottom: .4rem; }
 .district-list { clear: both; }
