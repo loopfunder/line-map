@@ -1,0 +1,39 @@
+{
+  "id": "d029",
+  "title": "Willow Lock",
+  "author_note": "Change at Towpath Junction from Canal to Gold for Folio Basin. Park skirts the west basin between Balance Beam and West Slipway, linking the pump garden and moorings.",
+  "stations": [
+    { "id": "s1", "name": "Lockkeeper Steps", "x": 18, "y": 3 },
+    { "id": "s2", "name": "Balance Beam", "x": 18, "y": 7 },
+    { "id": "s3", "name": "Gauge Court", "x": 14, "y": 11 },
+    { "id": "s4", "name": "Towpath Junction", "x": 14, "y": 14 },
+    { "id": "s5", "name": "Lower Sluice", "x": 18, "y": 18 },
+    { "id": "s6", "name": "Pound Gate", "x": 18, "y": 22 },
+    { "id": "s7", "name": "Folio Approach", "x": 3, "y": 18 },
+    { "id": "s8", "name": "West Slipway", "x": 7, "y": 14 },
+    { "id": "s9", "name": "Barge Scale", "x": 10, "y": 14 },
+    { "id": "s10", "name": "Swing Bridge", "x": 17, "y": 14 },
+    { "id": "s11", "name": "Riverside Crane", "x": 21, "y": 18 },
+    { "id": "s12", "name": "Pump Garden", "x": 11, "y": 7 },
+    { "id": "s13", "name": "Willow Moorings", "x": 7, "y": 11 }
+  ],
+  "segments": [
+    { "from": "p1", "to": "s1", "line": "teal" },
+    { "from": "s1", "to": "s2", "line": "teal" },
+    { "from": "s2", "to": "s3", "line": "teal" },
+    { "from": "s3", "to": "s4", "line": "teal" },
+    { "from": "s4", "to": "s5", "line": "teal" },
+    { "from": "s5", "to": "s6", "line": "teal" },
+    { "from": "s6", "to": "p3", "line": "teal" },
+    { "from": "p4", "to": "s7", "line": "amber" },
+    { "from": "s7", "to": "s8", "line": "amber" },
+    { "from": "s8", "to": "s9", "line": "amber" },
+    { "from": "s9", "to": "s4", "line": "amber" },
+    { "from": "s4", "to": "s10", "line": "amber" },
+    { "from": "s10", "to": "s11", "line": "amber" },
+    { "from": "s11", "to": "p2", "line": "amber" },
+    { "from": "s2", "to": "s12", "line": "green" },
+    { "from": "s12", "to": "s13", "line": "green" },
+    { "from": "s13", "to": "s8", "line": "green" }
+  ]
+}
